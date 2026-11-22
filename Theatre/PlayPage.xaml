@@ -1,0 +1,112 @@
+﻿<Page x:Class="Theatre.PlayPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:Theatre"
+      mc:Ignorable="d" 
+      d:DesignHeight="450" d:DesignWidth="800"
+      Title="PlayPage" FontFamily="Georgia" Loaded="Page_Loaded">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="40"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="40"/>
+        </Grid.RowDefinitions>
+        <Grid Grid.Row="0" Background="#ffc2b3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="250"/>
+                <ColumnDefinition Width="220"/>
+                <ColumnDefinition Width="220"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0" Orientation="Vertical" HorizontalAlignment="Left" Margin="5,0,0,0">
+                <TextBlock Text="Поиск: " FontSize="15"></TextBlock>
+                <TextBox Name="SearchTextBox" Height="20" Width="230" TextChanged="SearchTextBox_TextChanged"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Vertical" HorizontalAlignment="Left" Margin="5,0,0,0">
+                <TextBlock Text="Сортировка по дате: " FontSize="15"></TextBlock>
+                <ComboBox Name="SortComboBox" Height="20" Width="170" SelectionChanged="SortComboBox_SelectionChanged">
+                    <TextBlock Text="Без сортировки"></TextBlock>
+                    <TextBlock Text="Сначала новые"></TextBlock>
+                    <TextBlock Text="Сначала старые"></TextBlock>
+                </ComboBox>
+            </StackPanel>
+            <StackPanel Grid.Column="2" Orientation="Vertical" HorizontalAlignment="Left" Margin="5,0,0,0">
+                <TextBlock Text="Фильтрация: " FontSize="15"></TextBlock>
+                <ComboBox Name="FilterComboBox" Height="20" Width="170" SelectionChanged="FilterComboBox_SelectionChanged">
+                    <TextBlock Text="Без фильтрации"></TextBlock>
+                    <TextBlock Text="Трагедия"></TextBlock>
+                    <TextBlock Text="Комедия"></TextBlock>
+                    <TextBlock Text="Драма"></TextBlock>
+                    <TextBlock Text="Музыкальная комедия"></TextBlock>
+                    <TextBlock Text="Оперетта"></TextBlock>
+                </ComboBox>
+            </StackPanel>
+        </Grid>
+        
+        <ListView Grid.Row="1" Name="PlaysListView" ContextMenuOpening="PlaysListView_ContextMenuOpening">
+            <ListView.ContextMenu>
+                <ContextMenu>
+                    <MenuItem Name="ShowActors" Header="Список актеров" Click="ShowActors_Click"></MenuItem>
+                </ContextMenu>
+            </ListView.ContextMenu>
+            <ListView.ItemContainerStyle>
+                <Style TargetType="ListViewItem">
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    <Setter Property="Padding" Value="0"/>
+                    <Setter Property="Margin" Value="0"/>
+                </Style>
+            </ListView.ItemContainerStyle>
+            <ListView.ItemTemplate>
+                <DataTemplate>
+                    <Border BorderBrush="Black" BorderThickness="1">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="30"/>
+                                <RowDefinition Height="20"/>
+                                <RowDefinition Height="20"/>
+                                <RowDefinition Height="20"/>
+                                <RowDefinition Height="20"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Text="{Binding Plays.PlayName}" FontSize="18" FontWeight="Bold" HorizontalAlignment="Left" Margin="5,0,0,0"></TextBlock>
+                       
+                            <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Left" Margin="5,0,0,0" > 
+                                <TextBlock Text="{Binding Plays.Genre.GenreName, StringFormat=Жанр: {0}}" FontSize="15"></TextBlock>
+                                <TextBlock Text=", " FontSize="18"></TextBlock>
+                                <TextBlock Text="{Binding Plays.Type.TypeName, StringFormat=Тип: {0}}" FontSize="15"></TextBlock>
+                            </StackPanel>
+                            <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Left" Margin="5,0,0,0" >
+                                <TextBlock Text="{Binding Plays.Author, StringFormat=Автор: {0}}" FontSize="15"></TextBlock>
+                                <TextBlock Text=", " FontSize="18"></TextBlock>
+                                <TextBlock Text="{Binding Plays.Director, StringFormat=Режиссер: {0}}" FontSize="15"></TextBlock>
+                            </StackPanel>
+                            <TextBlock Text="{Binding DayTime, StringFormat=Дата и время: {0:dd.MM.yyyy HH:mm}}" Grid.Row="3" HorizontalAlignment="Left" Margin="5,0,0,0" FontSize="15"></TextBlock>
+                            <TextBlock Text="{Binding Plays.DurationInMinutes, StringFormat=Длительность: {0} мин.}" Grid.Row="4" HorizontalAlignment="Left" Margin="5,0,0,0" FontSize="15"></TextBlock>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+        
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="5,0,0,0">
+            <Button Content="Добавить" Name="AddBtn" Height="27" Width="150" Click="AddBtn_Click"></Button>
+            <Button Content="Редактировать" Name="EditBtn" Height="27" Width="150" Click="EditBtn_Click"></Button>
+            <Button Content="Удалить" Name="DeleteBtn" Height="27" Width="150" Background="Red" Click="DeleteBtn_Click"></Button>
+        </StackPanel>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0">
+            <TextBlock Name="NumRecordsTextBlock" FontSize="20" VerticalAlignment="Center"></TextBlock>
+            <Button Content="&lt;" Name="LeftDirButton" Height="20" Width="20" Click="LeftDirButton_Click"></Button>
+            <ListBox Name="PageListBox" FontSize="20" SelectionChanged="PageListBox_SelectionChanged">
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel Orientation="Horizontal"></WrapPanel>
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+            </ListBox>
+            <Button Content="&gt;" Name="RightDirButton" Height="20" Width="20" Click="RightDirButton_Click"></Button>
+        </StackPanel>
+    </Grid>
+</Page>

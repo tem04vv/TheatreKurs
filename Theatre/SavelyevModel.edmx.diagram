@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="e6eb944b0495418498785290d802b721" Name="Diagram1">
+        <EntityTypeShape EntityType="TheatreModel.Genre" Width="1.5" PointX="0.75" PointY="4.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="TheatreModel.JobTitle" Width="1.5" PointX="3.75" PointY="11.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="TheatreModel.Plays" Width="1.5" PointX="3" PointY="3.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="TheatreModel.sysdiagrams" Width="1.5" PointX="7.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="TheatreModel.TheaterRepertoire" Width="1.5" PointX="5.25" PointY="2.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="TheatreModel.TheaterWorkers" Width="1.5" PointX="6" PointY="10.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="TheatreModel.TourShedule" Width="1.5" PointX="5.25" PointY="5.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="TheatreModel.TroupeOfThePlay" Width="1.5" PointX="8.25" PointY="4" IsExpanded="true" />
+        <EntityTypeShape EntityType="TheatreModel.Type" Width="1.5" PointX="0.75" PointY="1.375" IsExpanded="true" />
+        <AssociationConnector Association="TheatreModel.FK_Plays_Genre" ManuallyRouted="false" />
+        <AssociationConnector Association="TheatreModel.FK_TheaterWorkers_JobTitle" ManuallyRouted="false" />
+        <AssociationConnector Association="TheatreModel.FK_Plays_Type" ManuallyRouted="false" />
+        <AssociationConnector Association="TheatreModel.FK_TheaterRepertoire_Plays" ManuallyRouted="false" />
+        <AssociationConnector Association="TheatreModel.FK_TourShedule_Plays" ManuallyRouted="false" />
+        <AssociationConnector Association="TheatreModel.FK_TroupeOfThePlay_Plays" ManuallyRouted="false" />
+        <AssociationConnector Association="TheatreModel.FK_TroupeOfThePlay_TheaterWorkers" ManuallyRouted="false" />
+      </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>
