@@ -5,7 +5,7 @@
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
       xmlns:local="clr-namespace:Theatre"
       mc:Ignorable="d" 
-      d:DesignHeight="450" d:DesignWidth="900"
+      d:DesignHeight="450" d:DesignWidth="1100"
       Title="Спектакли" FontFamily="Georgia">
 
     <Grid>
@@ -21,17 +21,21 @@
         <!-- Шапка таблицы -->
         <Grid Grid.Row="1" Margin="10,0,0,0">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="250"/>
                 <ColumnDefinition Width="180"/>
+                <ColumnDefinition Width="170"/>
+                <ColumnDefinition Width="110"/>
+                <ColumnDefinition Width="130"/>
                 <ColumnDefinition Width="150"/>
-                <ColumnDefinition Width="160"/>
-                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="150"/>
+                <ColumnDefinition Width="150"/>
             </Grid.ColumnDefinitions>
-            <TextBlock Text="Название" Grid.Column="0" FontWeight="Bold" FontSize="16" VerticalAlignment="Center" Margin="5,0,0,0"/>
-            <TextBlock Text="Жанр" Grid.Column="1" FontWeight="Bold" FontSize="16" VerticalAlignment="Center"/>
-            <TextBlock Text="Тип" Grid.Column="2" FontWeight="Bold" FontSize="16" VerticalAlignment="Center"/>
-            <TextBlock Text="Длительность" Grid.Column="3" FontWeight="Bold" FontSize="16" VerticalAlignment="Center"/>
-            <TextBlock Text="Режиссер" Grid.Column="4" FontWeight="Bold" FontSize="16" VerticalAlignment="Center"/>
+            <TextBlock Text="Название" Grid.Column="0" FontWeight="Bold" FontSize="15" VerticalAlignment="Center" Margin="5,0,0,0"/>
+            <TextBlock Text="Жанр" Grid.Column="1" FontWeight="Bold" FontSize="15" VerticalAlignment="Center"/>
+            <TextBlock Text="Тип" Grid.Column="2" FontWeight="Bold" FontSize="15" VerticalAlignment="Center"/>
+            <TextBlock Text="Длительность" Grid.Column="3" FontWeight="Bold" FontSize="15" VerticalAlignment="Center"/>
+            <TextBlock Text="Режиссер" Grid.Column="4" FontWeight="Bold" FontSize="15" VerticalAlignment="Center"/>
+            <TextBlock Text="Художник" Grid.Column="5" FontWeight="Bold" FontSize="15" VerticalAlignment="Center"/>
+            <TextBlock Text="Дирижер" Grid.Column="6" FontWeight="Bold" FontSize="15" VerticalAlignment="Center"/>
         </Grid>
 
         <!-- Список -->
@@ -45,18 +49,22 @@
                 <DataTemplate>
                     <Grid>
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="250"/>
                             <ColumnDefinition Width="180"/>
+                            <ColumnDefinition Width="170"/>
+                            <ColumnDefinition Width="110"/>
+                            <ColumnDefinition Width="130"/>
                             <ColumnDefinition Width="150"/>
-                            <ColumnDefinition Width="160"/>
-                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="150"/>
+                            <ColumnDefinition Width="150"/>
                         </Grid.ColumnDefinitions>
 
-                        <TextBlock Text="{Binding PlayName}" Grid.Column="0" FontSize="15" Margin="5,0,0,0"/>
-                        <TextBlock Text="{Binding Genre.GenreName}" Grid.Column="1" FontSize="15"/>
-                        <TextBlock Text="{Binding Type.TypeName}" Grid.Column="2" FontSize="15"/>
-                        <TextBlock Text="{Binding DurationInMinutes, StringFormat={}{0} мин.}" Grid.Column="3" FontSize="15"/>
-                        <TextBlock Text="{Binding Director}" Grid.Column="4" FontSize="15"/>
+                        <TextBlock Text="{Binding PlayName}" Grid.Column="0" FontSize="14" Margin="5,0,0,0" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Text="{Binding Genre.GenreName}" Grid.Column="1" FontSize="14" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Text="{Binding Type.TypeName}" Grid.Column="2" FontSize="14" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Text="{Binding DurationInMinutes, StringFormat={}{0} мин.}" Grid.Column="3" FontSize="14"/>
+                        <TextBlock Text="{Binding Director}" Grid.Column="4" FontSize="14" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Text="{Binding ProductionDesigner}" Grid.Column="5" FontSize="14" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Text="{Binding ConductorDirector}" Grid.Column="6" FontSize="14" TextTrimming="CharacterEllipsis"/>
                     </Grid>
                 </DataTemplate>
             </ListView.ItemTemplate>

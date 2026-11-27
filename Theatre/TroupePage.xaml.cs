@@ -36,7 +36,7 @@ namespace Theatre
             var context = TheatreEntities.GetContext();
 
             var play = context.Plays.FirstOrDefault(p => p.ID == _playId);
-            if (play != null) 
+            if (play != null)
                 PlayNameTB.Text = "Актеры спектакля: " + play.PlayName;
 
             TroupeListView.ItemsSource = context.TroupeOfThePlay
@@ -63,19 +63,38 @@ namespace Theatre
             }
 
             var selectedActor = ActorCB.SelectedItem as TheaterWorkers;
-
-            var newRole = new TroupeOfThePlay
-            {
-                PlayID = _playId,
-                ActorID = selectedActor.ID,
-                Role = RoleTB.Text
-            };
+            string roleText = RoleTB.Text.Trim();
 
             try
             {
                 var context = TheatreEntities.GetContext();
+
+                // Проверка дубля: тот же актёр на ту же роль в этом спектакле
+                bool duplicate = context.TroupeOfThePlay.Any(t =>
+                    t.PlayID == _playId &&
+                    t.ActorID == selectedActor.ID &&
+                    t.Role == roleText);
+
+                if (duplicate)
+                {
+                    MessageBox.Show(
+                        $"У актёра {selectedActor.FullName} уже есть роль \"{roleText}\" в этом спектакле!",
+                        "Дубликат",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+                    return;
+                }
+
+                var newRole = new TroupeOfThePlay
+                {
+                    PlayID = _playId,
+                    ActorID = selectedActor.ID,
+                    Role = roleText
+                };
+
                 context.TroupeOfThePlay.Add(newRole);
                 context.SaveChanges();
+
                 RoleTB.Text = "";
                 ActorCB.SelectedIndex = -1;
                 LoadData();

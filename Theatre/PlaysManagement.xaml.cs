@@ -51,26 +51,67 @@ namespace Theatre
             }
             else MessageBox.Show("Выберите спектакль!");
         }
+
         private void DeleteBtn_Click(object sender, RoutedEventArgs e)
         {
-            if (PlaysListView.SelectedItem is Plays selectedPlay)
-            {
-                var result = MessageBox.Show($"Удалить спектакль '{selectedPlay.PlayName}'?", "Удаление", MessageBoxButton.YesNo);
-                if (result == MessageBoxResult.Yes)
-                {
-                    var context = TheatreEntities.GetContext();
-                    var playToDelete = context.Plays.FirstOrDefault(p => p.ID == selectedPlay.ID);
-                    if (playToDelete != null)
-                    {
-                        context.Plays.Remove(playToDelete);
-                        context.SaveChanges();
-                    }
-                    LoadPlays();
-                }
-            }
-            else
+            if (!(PlaysListView.SelectedItem is Plays selectedPlay))
             {
                 MessageBox.Show("Выберите спектакль для удаления!");
+                return;
+            }
+
+            var context = TheatreEntities.GetContext();
+
+            int repertoireCount = context.TheaterRepertoire.Count(r => r.PlayID == selectedPlay.ID);
+            int toursCount = context.TourShedule.Count(t => t.PlayID == selectedPlay.ID);
+            int troupeCount = context.TroupeOfThePlay.Count(t => t.PlayID == selectedPlay.ID);
+
+            string warning = $"Удалить спектакль '{selectedPlay.PlayName}'?";
+            if (repertoireCount + toursCount + troupeCount > 0)
+            {
+                warning += $"\n\nВместе с ним будут удалены:\n" +
+                           $"— сеансов: {repertoireCount}\n" +
+                           $"— гастролей: {toursCount}\n" +
+                           $"— ролей в труппе: {troupeCount}";
+            }
+
+            var result = MessageBox.Show(warning, "Удаление", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+            if (result != MessageBoxResult.Yes) return;
+
+            try
+            {
+                var repertoire = context.TheaterRepertoire
+                    .Where(r => r.PlayID == selectedPlay.ID)
+                    .ToList();
+                if (repertoire.Count > 0)
+                    context.TheaterRepertoire.RemoveRange(repertoire);
+
+                var tours = context.TourShedule
+                    .Where(t => t.PlayID == selectedPlay.ID)
+                    .ToList();
+                if (tours.Count > 0)
+                    context.TourShedule.RemoveRange(tours);
+
+                var troupe = context.TroupeOfThePlay
+                    .Where(t => t.PlayID == selectedPlay.ID)
+                    .ToList();
+                if (troupe.Count > 0)
+                    context.TroupeOfThePlay.RemoveRange(troupe);
+
+                var playToDelete = context.Plays.FirstOrDefault(p => p.ID == selectedPlay.ID);
+                if (playToDelete != null)
+                    context.Plays.Remove(playToDelete);
+
+                context.SaveChanges();
+                LoadPlays();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Не удалось удалить спектакль.\n" + ex.Message,
+                    "Ошибка",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
             }
         }
     }

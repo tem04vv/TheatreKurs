@@ -8,14 +8,16 @@ namespace Theatre
     public partial class AddEditWorkerWindow : Window
     {
         private TheaterWorkers _currentWorker;
-        public AddEditWorkerWindow()
+
+        public AddEditWorkerWindow() // Добавление
         {
             InitializeComponent();
             LoadJobTitles();
             Title = "Добавление сотрудника";
+            EmploymentDateDP.SelectedDate = DateTime.Today; // автозаполнение
         }
 
-        public AddEditWorkerWindow(TheaterWorkers worker)
+        public AddEditWorkerWindow(TheaterWorkers worker) // Редактирование
         {
             InitializeComponent();
             LoadJobTitles();
@@ -26,12 +28,13 @@ namespace Theatre
             NameTB.Text = worker.FirstName;
             PatronymicTB.Text = worker.Patronymic;
             BirthDateDP.SelectedDate = worker.DateOfBirth;
+            EmploymentDateDP.SelectedDate = worker.DateOfEmployment;
             PhoneTB.Text = worker.Phone;
             CityTB.Text = worker.City;
             AddressTB.Text = worker.Address;
 
-            JobTitleCB.SelectedValue = worker.JobTitleCode;
-            JobTitleCB.SelectedValuePath = "ID";
+            JobTitleCB.SelectedValuePath = "ID";          // сначала путь
+            JobTitleCB.SelectedValue = worker.JobTitleCode; // потом значение
 
             if (worker.Gender == "М") GenderCB.SelectedIndex = 0;
             else GenderCB.SelectedIndex = 1;
@@ -40,13 +43,12 @@ namespace Theatre
         private void LoadJobTitles()
         {
             var context = TheatreEntities.GetContext();
-
             JobTitleCB.ItemsSource = context.JobTitle.ToList();
         }
 
         private void SaveBtn_Click(object sender, RoutedEventArgs e)
         {
-            // проверка фамилии имени 
+            // проверка фамилии имени
             if (string.IsNullOrWhiteSpace(SurnameTB.Text))
             {
                 MessageBox.Show("Введите фамилию!");
@@ -58,7 +60,7 @@ namespace Theatre
                 return;
             }
 
-            // проверка даты рождения 
+            // проверка даты рождения
             if (BirthDateDP.SelectedDate == null)
             {
                 MessageBox.Show("Выберите дату рождения!");
@@ -67,6 +69,23 @@ namespace Theatre
             if (BirthDateDP.SelectedDate > DateTime.Today)
             {
                 MessageBox.Show("Дата рождения не может быть в будущем!");
+                return;
+            }
+
+            // проверка даты поступления
+            if (EmploymentDateDP.SelectedDate == null)
+            {
+                MessageBox.Show("Выберите дату поступления!");
+                return;
+            }
+            if (EmploymentDateDP.SelectedDate > DateTime.Today)
+            {
+                MessageBox.Show("Дата поступления не может быть в будущем!");
+                return;
+            }
+            if (EmploymentDateDP.SelectedDate < BirthDateDP.SelectedDate)
+            {
+                MessageBox.Show("Дата поступления не может быть раньше даты рождения!");
                 return;
             }
 
@@ -133,7 +152,7 @@ namespace Theatre
                         FirstName = NameTB.Text,
                         Patronymic = PatronymicTB.Text,
                         DateOfBirth = BirthDateDP.SelectedDate.Value,
-                        DateOfEmployment = DateTime.Now.Date,
+                        DateOfEmployment = EmploymentDateDP.SelectedDate.Value,
                         JobTitleCode = selectedJob.ID,
                         Gender = selectedGender,
                         Phone = PhoneTB.Text,
@@ -151,6 +170,7 @@ namespace Theatre
                         workerToUpdate.FirstName = NameTB.Text;
                         workerToUpdate.Patronymic = PatronymicTB.Text;
                         workerToUpdate.DateOfBirth = BirthDateDP.SelectedDate.Value;
+                        workerToUpdate.DateOfEmployment = EmploymentDateDP.SelectedDate.Value;
                         workerToUpdate.JobTitleCode = selectedJob.ID;
                         workerToUpdate.Gender = selectedGender;
                         workerToUpdate.Phone = PhoneTB.Text;

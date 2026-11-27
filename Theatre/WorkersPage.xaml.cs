@@ -42,25 +42,51 @@ namespace Theatre
                 window.Owner = Application.Current.MainWindow;
                 if (window.ShowDialog() == true) LoadWorkers();
             }
-            else 
+            else
                 MessageBox.Show("Выберите сотрудника!");
         }
+
         private void DeleteBtn_Click(object sender, RoutedEventArgs e)
         {
             if (WorkersListView.SelectedItem is TheaterWorkers selectedWorker)
             {
-                var result = MessageBox.Show($"Удалить сотрудника {selectedWorker.FullName}?", "Удаление", MessageBoxButton.YesNo);
-                if (result == MessageBoxResult.Yes)
-                {
-                    var context = TheatreEntities.GetContext();
+                var result = MessageBox.Show(
+                    $"Удалить сотрудника {selectedWorker.FullName}?",
+                    "Удаление",
+                    MessageBoxButton.YesNo);
+                if (result != MessageBoxResult.Yes) return;
 
-                    var workerToDelete = context.TheaterWorkers.FirstOrDefault(w => w.ID == selectedWorker.ID);
+                var context = TheatreEntities.GetContext();
+
+                try
+                {
+                    var roles = context.TroupeOfThePlay
+                        .Where(t => t.ActorID == selectedWorker.ID)
+                        .ToList();
+
+                    if (roles.Count > 0)
+                    {
+                        context.TroupeOfThePlay.RemoveRange(roles);
+                    }
+
+                    var workerToDelete = context.TheaterWorkers
+                        .FirstOrDefault(w => w.ID == selectedWorker.ID);
+
                     if (workerToDelete != null)
                     {
                         context.TheaterWorkers.Remove(workerToDelete);
-                        context.SaveChanges();
                     }
+
+                    context.SaveChanges();
                     LoadWorkers();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(
+                        "Не удалось удалить сотрудника. Возможно, есть связанные записи.\n" + ex.Message,
+                        "Ошибка",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Error);
                 }
             }
             else

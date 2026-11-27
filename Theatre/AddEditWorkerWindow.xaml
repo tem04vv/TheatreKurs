@@ -25,7 +25,10 @@
 
             <TextBlock Text="Дата рождения:" Margin="0,5,0,0"/>
             <DatePicker Name="BirthDateDP" Height="25"/>
-
+            
+            <TextBlock Text="Дата поступления:" Margin="0,5,0,0"/>
+            <DatePicker Name="EmploymentDateDP" Height="25"/>
+            
             <TextBlock Text="Должность:" Margin="0,5,0,0"/>
             <ComboBox Name="JobTitleCB" Height="25" DisplayMemberPath="JobTitleName"/>
 

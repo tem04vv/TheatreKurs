@@ -228,7 +228,7 @@ namespace Theatre
         {
             if (PlaysListView.SelectedItem is TheaterRepertoire selectedPlay)
             {
-                Manager.MainFrame.Navigate(new TroupePage(selectedPlay.ID));
+                Manager.MainFrame.Navigate(new TroupePage(selectedPlay.PlayID));
             }
         }
         private void PlaysManagementBtn_Click(object sender, RoutedEventArgs e)

@@ -66,9 +66,10 @@ namespace Theatre
                 return;
             }
 
-            if (DurationTB == null)
+            if (string.IsNullOrWhiteSpace(DurationTB.Text))
             {
                 MessageBox.Show("Введите длительность!");
+                return;
             }
 
             if (!int.TryParse(DurationTB.Text, out int duration) || duration <= 0)
