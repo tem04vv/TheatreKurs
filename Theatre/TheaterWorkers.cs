@@ -31,6 +31,20 @@ namespace Theatre
                 return $"{FirstName} {LastName} {Patronymic}";
             }
         }
+        public string ShortName
+        {
+            get
+            {
+                // Формат: "Фамилия И.О."
+                string initials = "";
+                if (!string.IsNullOrWhiteSpace(FirstName))
+                    initials += FirstName[0] + ".";
+                if (!string.IsNullOrWhiteSpace(Patronymic))
+                    initials += Patronymic[0] + ".";
+
+                return $"{LastName} {initials}".Trim();
+            }
+        }
         public System.DateTime DateOfBirth { get; set; }
         public System.DateTime DateOfEmployment { get; set; }
         public int JobTitleCode { get; set; }

@@ -71,6 +71,11 @@ namespace Theatre
                 MessageBox.Show("Дата рождения не может быть в будущем!");
                 return;
             }
+            if (BirthDateDP.SelectedDate > EmploymentDateDP.SelectedDate)
+            {
+                MessageBox.Show("Дата рождения не может быть позже даты поступления!");
+                return;
+            }
 
             // проверка даты поступления
             if (EmploymentDateDP.SelectedDate == null)

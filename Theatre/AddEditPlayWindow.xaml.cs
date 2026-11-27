@@ -1,12 +1,17 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
+using System.Windows.Controls;
 
 namespace Theatre
 {
     public partial class AddEditPlayWindow : Window
     {
         private Plays _currentPlay;
+
+        // «пустой» элемент для дирижёра
+        private TheaterWorkers _emptyConductor;
 
         public AddEditPlayWindow() // Добавление
         {
@@ -25,21 +30,66 @@ namespace Theatre
             NameTB.Text = play.PlayName;
             AuthorTB.Text = play.Author;
             DurationTB.Text = play.DurationInMinutes.ToString();
-            DirectorTB.Text = play.Director;
-            DesignerTB.Text = play.ProductionDesigner;
-            ConductorTB.Text = play.ConductorDirector;
-            GenreCB.SelectedValue = play.GenreCode;
+
             GenreCB.SelectedValuePath = "ID";
-            TypeCB.SelectedValue = play.TypeCode;
+            GenreCB.SelectedValue = play.GenreCode;
             TypeCB.SelectedValuePath = "ID";
+            TypeCB.SelectedValue = play.TypeCode;
+
+            // Подставляем ФИО в комбобоксы (в БД хранится строка)
+            SelectByName(DirectorCB, play.Director);
+            SelectByName(DesignerCB, play.ProductionDesigner);
+            SelectByName(ConductorCB, play.ConductorDirector);
         }
 
         private void LoadComboBoxes()
         {
             var context = TheatreEntities.GetContext();
+
             GenreCB.ItemsSource = context.Genre.ToList();
             TypeCB.ItemsSource = context.Type.ToList();
+
+            // Режиссер = JobTitleCode 3
+            DirectorCB.ItemsSource = context.TheaterWorkers
+                .Where(w => w.JobTitleCode == 3)
+                .OrderBy(w => w.LastName)
+                .ToList();
+
+            // Художник = JobTitleCode 4
+            DesignerCB.ItemsSource = context.TheaterWorkers
+                .Where(w => w.JobTitleCode == 4)
+                .OrderBy(w => w.LastName)
+                .ToList();
+
+            // Дирижер = JobTitleCode 6 + пункт «(нет)»
+            var conductors = context.TheaterWorkers
+                .Where(w => w.JobTitleCode == 6)
+                .OrderBy(w => w.LastName)
+                .ToList();
+
+            _emptyConductor = new TheaterWorkers { ID = -1, LastName = "(нет)" };
+            conductors.Insert(0, _emptyConductor);
+            ConductorCB.ItemsSource = conductors;
         }
+
+        // Выбрать в комбобоксе элемент по строке ФИО; если не найден — оставить пусто
+        private void SelectByName(ComboBox cb, string fullName)
+        {
+            if (string.IsNullOrWhiteSpace(fullName))
+            {
+                if (cb == ConductorCB && cb.ItemsSource != null)
+                    cb.SelectedItem = _emptyConductor;
+                return;
+            }
+
+            var list = cb.ItemsSource as IEnumerable<TheaterWorkers>;
+            if (list == null) return;
+
+            var match = list.FirstOrDefault(w => w.FullName == fullName);
+            if (match != null)
+                cb.SelectedItem = match;
+        }
+
         private void SaveBtn_Click(object sender, RoutedEventArgs e)
         {
             if (string.IsNullOrWhiteSpace(NameTB.Text))
@@ -47,7 +97,7 @@ namespace Theatre
                 MessageBox.Show("Заполните название!");
                 return;
             }
-                
+
             if (string.IsNullOrWhiteSpace(AuthorTB.Text))
             {
                 MessageBox.Show("Заполните автора!");
@@ -78,20 +128,32 @@ namespace Theatre
                 return;
             }
 
-            if (string.IsNullOrWhiteSpace(DirectorTB.Text))
+            if (DirectorCB.SelectedItem == null)
             {
-                MessageBox.Show("Заполните режиссера!");
+                MessageBox.Show("Выберите режиссера!");
                 return;
             }
 
-            if (string.IsNullOrWhiteSpace(DesignerTB.Text))
+            if (DesignerCB.SelectedItem == null)
             {
-                MessageBox.Show("Заполните художника-постановщика!");
+                MessageBox.Show("Выберите художника-постановщика!");
                 return;
             }
 
             var selectedGenre = GenreCB.SelectedItem as Genre;
             var selectedType = TypeCB.SelectedItem as Type;
+            var selectedDirector = DirectorCB.SelectedItem as TheaterWorkers;
+            var selectedDesigner = DesignerCB.SelectedItem as TheaterWorkers;
+
+            // Дирижёр может быть не выбран / выбран «(нет)»
+            TheaterWorkers selectedConductor = ConductorCB.SelectedItem as TheaterWorkers;
+            if (selectedConductor == _emptyConductor)
+                selectedConductor = null;
+
+            // В БД пишем "Фамилия И.О."
+            string directorName = selectedDirector.ShortName;
+            string designerName = selectedDesigner.ShortName;
+            string conductorName = selectedConductor?.ShortName;
 
             try
             {
@@ -106,9 +168,9 @@ namespace Theatre
                         GenreCode = selectedGenre.ID,
                         TypeCode = selectedType.ID,
                         DurationInMinutes = duration,
-                        Director = DirectorTB.Text,
-                        ProductionDesigner = string.IsNullOrWhiteSpace(DesignerTB.Text) ? "Не указан" : DesignerTB.Text,
-                        ConductorDirector = ConductorTB.Text
+                        Director = directorName,
+                        ProductionDesigner = designerName,
+                        ConductorDirector = conductorName
                     };
                     context.Plays.Add(newPlay);
                 }
@@ -122,18 +184,18 @@ namespace Theatre
                         playToUpdate.GenreCode = selectedGenre.ID;
                         playToUpdate.TypeCode = selectedType.ID;
                         playToUpdate.DurationInMinutes = duration;
-                        playToUpdate.Director = DirectorTB.Text;
-                        playToUpdate.ProductionDesigner = string.IsNullOrWhiteSpace(DesignerTB.Text) ? "Не указан" : DesignerTB.Text;
-                        playToUpdate.ConductorDirector = ConductorTB.Text;
+                        playToUpdate.Director = directorName;
+                        playToUpdate.ProductionDesigner = designerName;
+                        playToUpdate.ConductorDirector = conductorName;
                     }
                 }
                 context.SaveChanges();
                 DialogResult = true;
                 Close();
             }
-            catch (Exception ex) 
-            { 
-                MessageBox.Show("Ошибка: " + ex.Message); 
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка: " + ex.Message);
             }
         }
     }
