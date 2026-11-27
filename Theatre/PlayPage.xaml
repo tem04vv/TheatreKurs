@@ -18,7 +18,8 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="250"/>
                 <ColumnDefinition Width="220"/>
-                <ColumnDefinition Width="220"/>
+                <ColumnDefinition Width="200"/>
+                <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
             <StackPanel Grid.Column="0" Orientation="Vertical" HorizontalAlignment="Left" Margin="5,0,0,0">
                 <TextBlock Text="Поиск: " FontSize="15"></TextBlock>
@@ -43,12 +44,21 @@
                     <TextBlock Text="Оперетта"></TextBlock>
                 </ComboBox>
             </StackPanel>
+            <StackPanel Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0">
+                <Button Name="AllWorkersBtn" Content="Список работников" Height="27" Width="130" FontSize="13"
+                        Click="AllWorkersBtn_Click"></Button>
+                <Button Name="ToursBtn" Content="Гастроли" Height="27" Width="100" FontSize="13"
+                        Click="ToursBtn_Click"></Button>
+                <Button Name="PlaysManagementBtn" Content="Управление спектаклями" Height="27" Width="165" FontSize="13" 
+                        Click="PlaysManagementBtn_Click"></Button>
+            </StackPanel>
+            
         </Grid>
         
         <ListView Grid.Row="1" Name="PlaysListView" ContextMenuOpening="PlaysListView_ContextMenuOpening">
             <ListView.ContextMenu>
                 <ContextMenu>
-                    <MenuItem Name="ShowActors" Header="Список актеров" Click="ShowActors_Click"></MenuItem>
+                    <MenuItem Name="AssignActors" Header="Назначить актеров" Click="AssignActors_Click"></MenuItem>
                 </ContextMenu>
             </ListView.ContextMenu>
             <ListView.ItemContainerStyle>
@@ -91,9 +101,9 @@
         </ListView>
         
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="5,0,0,0">
-            <Button Content="Добавить" Name="AddBtn" Height="27" Width="150" Click="AddBtn_Click"></Button>
-            <Button Content="Редактировать" Name="EditBtn" Height="27" Width="150" Click="EditBtn_Click"></Button>
-            <Button Content="Удалить" Name="DeleteBtn" Height="27" Width="150" Background="Red" Click="DeleteBtn_Click"></Button>
+            <Button Content="Добавить сеанс" Name="AddBtn" FontSize="17" Height="27" Width="150" Click="AddBtn_Click"></Button>
+            <Button Content="Редактировать" Name="EditBtn" FontSize="17" Height="27" Width="150" Click="EditBtn_Click"></Button>
+            <Button Content="Удалить" Name="DeleteBtn" FontSize="17" Height="27" Width="150" Background="Red" Click="DeleteBtn_Click"></Button>
         </StackPanel>
 
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0">

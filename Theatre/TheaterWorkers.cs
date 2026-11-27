@@ -31,17 +31,16 @@ namespace Theatre
                 return $"{FirstName} {LastName} {Patronymic}";
             }
         }
-        public int YearOfBirth { get; set; }
-        public int YearOfEmployment { get; set; }
-        public Nullable<int> Experience { get; set; }
+        public System.DateTime DateOfBirth { get; set; }
+        public System.DateTime DateOfEmployment { get; set; }
         public int JobTitleCode { get; set; }
         public string Gender { get; set; }
         public string Address { get; set; }
         public string City { get; set; }
         public string Phone { get; set; }
     
-        public virtual JobTitle JobTitle { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<TroupeOfThePlay> TroupeOfThePlay { get; set; }
+        public virtual JobTitle JobTitle { get; set; }
     }
 }

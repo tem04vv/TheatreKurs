@@ -15,7 +15,7 @@
             <RowDefinition Height="60"/>
         </Grid.RowDefinitions>
 
-        <TextBlock Name="AddEditTextBlock" Grid.Row="0" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Bold" FontSize="22"></TextBlock>
+        <TextBlock Name="AddEditTextBlock" Grid.Row="0" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="22"></TextBlock>
 
         <Grid Grid.Row="1" Margin="5,0,0,0">
             <Grid.RowDefinitions>

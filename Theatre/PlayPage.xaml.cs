@@ -204,15 +204,6 @@ namespace Theatre
             }
         }
 
-        private void ShowActors_Click(object sender, RoutedEventArgs e)
-        {
-            if (PlaysListView.SelectedItem is TheaterRepertoire selectedPlay)
-            {
-                ActorsWindow window = new ActorsWindow(selectedPlay.PlayID);
-                window.Owner = Application.Current.MainWindow;
-                window.ShowDialog();
-            }
-        }
 
         private void PlaysListView_ContextMenuOpening(object sender, ContextMenuEventArgs e)
         {
@@ -220,6 +211,29 @@ namespace Theatre
             {
                 e.Handled = true;
             }
+        }
+
+        private void AllWorkersBtn_Click(object sender, RoutedEventArgs e)
+        {
+            Manager.MainFrame.Navigate(new WorkersPage());
+        }
+
+        private void ToursBtn_Click(object sender, RoutedEventArgs e)
+        {
+            Manager.MainFrame.Navigate(new ToursPage());
+        }
+
+
+        private void AssignActors_Click(object sender, RoutedEventArgs e)
+        {
+            if (PlaysListView.SelectedItem is TheaterRepertoire selectedPlay)
+            {
+                Manager.MainFrame.Navigate(new TroupePage(selectedPlay.ID));
+            }
+        }
+        private void PlaysManagementBtn_Click(object sender, RoutedEventArgs e)
+        {
+            Manager.MainFrame.Navigate(new PlaysManagement());
         }
     }
 }

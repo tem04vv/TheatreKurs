@@ -64,11 +64,17 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </ApplicationDefinition>
-    <Compile Include="ActorsWindow.xaml.cs">
-      <DependentUpon>ActorsWindow.xaml</DependentUpon>
-    </Compile>
     <Compile Include="AddEditPage.xaml.cs">
       <DependentUpon>AddEditPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="AddEditPlayWindow.xaml.cs">
+      <DependentUpon>AddEditPlayWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="AddEditTourWindow.xaml.cs">
+      <DependentUpon>AddEditTourWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="AddEditWorkerWindow.xaml.cs">
+      <DependentUpon>AddEditWorkerWindow.xaml</DependentUpon>
     </Compile>
     <Compile Include="Genre.cs">
       <DependentUpon>SavelyevModel.tt</DependentUpon>
@@ -78,6 +84,9 @@
     </Compile>
     <Compile Include="Plays.cs">
       <DependentUpon>SavelyevModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="PlaysManagement.xaml.cs">
+      <DependentUpon>PlaysManagement.xaml</DependentUpon>
     </Compile>
     <Compile Include="SavelyevModel.Context.cs">
       <AutoGen>True</AutoGen>
@@ -106,17 +115,34 @@
     <Compile Include="TourShedule.cs">
       <DependentUpon>SavelyevModel.tt</DependentUpon>
     </Compile>
+    <Compile Include="ToursPage.xaml.cs">
+      <DependentUpon>ToursPage.xaml</DependentUpon>
+    </Compile>
     <Compile Include="TroupeOfThePlay.cs">
       <DependentUpon>SavelyevModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="TroupePage.xaml.cs">
+      <DependentUpon>TroupePage.xaml</DependentUpon>
     </Compile>
     <Compile Include="Type.cs">
       <DependentUpon>SavelyevModel.tt</DependentUpon>
     </Compile>
-    <Page Include="ActorsWindow.xaml">
+    <Compile Include="WorkersPage.xaml.cs">
+      <DependentUpon>WorkersPage.xaml</DependentUpon>
+    </Compile>
+    <Page Include="AddEditPage.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="AddEditPage.xaml">
+    <Page Include="AddEditPlayWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="AddEditTourWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="AddEditWorkerWindow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -133,6 +159,22 @@
       <SubType>Code</SubType>
     </Compile>
     <Page Include="PlayPage.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="PlaysManagement.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="ToursPage.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="TroupePage.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="WorkersPage.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

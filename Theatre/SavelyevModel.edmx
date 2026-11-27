@@ -4,7 +4,7 @@
   <edmx:Runtime>
     <!-- SSDL content -->
     <edmx:StorageModels>
-      <Schema Namespace="Хранилище TheatreModel" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+    <Schema Namespace="Хранилище TheatreModel" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
         <EntityType Name="Genre">
           <Key>
             <PropertyRef Name="ID" />
@@ -25,7 +25,7 @@
           </Key>
           <Property Name="ID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
           <Property Name="PlayName" Type="nvarchar" MaxLength="50" Nullable="false" />
-          <Property Name="DurationInMinutes" Type="int" />
+          <Property Name="DurationInMinutes" Type="int" Nullable="false" />
           <Property Name="Director" Type="nvarchar" MaxLength="200" Nullable="false" />
           <Property Name="ProductionDesigner" Type="nvarchar" MaxLength="200" Nullable="false" />
           <Property Name="ConductorDirector" Type="nvarchar" MaxLength="200" />
@@ -59,9 +59,8 @@
           <Property Name="FirstName" Type="nvarchar" MaxLength="50" Nullable="false" />
           <Property Name="LastName" Type="nvarchar" MaxLength="50" Nullable="false" />
           <Property Name="Patronymic" Type="nvarchar" MaxLength="50" />
-          <Property Name="YearOfBirth" Type="int" Nullable="false" />
-          <Property Name="YearOfEmployment" Type="int" Nullable="false" />
-          <Property Name="Experience" Type="int" StoreGeneratedPattern="Computed" />
+          <Property Name="DateOfBirth" Type="date" Nullable="false" />
+          <Property Name="DateOfEmployment" Type="date" Nullable="false" />
           <Property Name="JobTitleCode" Type="int" Nullable="false" />
           <Property Name="Gender" Type="char" MaxLength="1" Nullable="false" />
           <Property Name="Address" Type="nvarchar" MaxLength="100" Nullable="false" />
@@ -85,7 +84,7 @@
           </Key>
           <Property Name="ID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
           <Property Name="PlayID" Type="int" Nullable="false" />
-          <Property Name="Actor" Type="int" Nullable="false" />
+          <Property Name="ActorID" Type="int" Nullable="false" />
           <Property Name="Role" Type="nvarchar" MaxLength="50" Nullable="false" />
         </EntityType>
         <EntityType Name="Type">
@@ -175,7 +174,7 @@
               <PropertyRef Name="ID" />
             </Principal>
             <Dependent Role="TroupeOfThePlay">
-              <PropertyRef Name="Actor" />
+              <PropertyRef Name="ActorID" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
@@ -218,8 +217,7 @@
             <End Role="TroupeOfThePlay" EntitySet="TroupeOfThePlay" />
           </AssociationSet>
         </EntityContainer>
-      </Schema>
-    </edmx:StorageModels>
+      </Schema></edmx:StorageModels>
     <!-- CSDL content -->
     <edmx:ConceptualModels>
       <Schema Namespace="TheatreModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
@@ -237,7 +235,7 @@
           </Key>
           <Property Name="ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
           <Property Name="JobTitleName" Type="String" MaxLength="30" FixedLength="false" Unicode="true" Nullable="false" />
-          <NavigationProperty Name="TheaterWorkers" Relationship="Self.FK_TheaterWorkers_JobTitle" FromRole="JobTitle" ToRole="TheaterWorkers" />
+          <NavigationProperty Name="TheaterWorkers" Relationship="TheatreModel.FK_TheaterWorkers_JobTitle" FromRole="JobTitle" ToRole="TheaterWorkers" />
         </EntityType>
         <EntityType Name="Plays">
           <Key>
@@ -245,7 +243,7 @@
           </Key>
           <Property Name="ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
           <Property Name="PlayName" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
-          <Property Name="DurationInMinutes" Type="Int32" />
+          <Property Name="DurationInMinutes" Type="Int32" Nullable="false" />
           <Property Name="Director" Type="String" MaxLength="200" FixedLength="false" Unicode="true" Nullable="false" />
           <Property Name="ProductionDesigner" Type="String" MaxLength="200" FixedLength="false" Unicode="true" Nullable="false" />
           <Property Name="ConductorDirector" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
@@ -285,16 +283,15 @@
           <Property Name="FirstName" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
           <Property Name="LastName" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
           <Property Name="Patronymic" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
-          <Property Name="YearOfBirth" Type="Int32" Nullable="false" />
-          <Property Name="YearOfEmployment" Type="Int32" Nullable="false" />
-          <Property Name="Experience" Type="Int32" annotation:StoreGeneratedPattern="Computed" />
+          <Property Name="DateOfBirth" Type="DateTime" Nullable="false" Precision="0" />
+          <Property Name="DateOfEmployment" Type="DateTime" Nullable="false" Precision="0" />
           <Property Name="JobTitleCode" Type="Int32" Nullable="false" />
           <Property Name="Gender" Type="String" MaxLength="1" FixedLength="true" Unicode="false" Nullable="false" />
           <Property Name="Address" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
           <Property Name="City" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
           <Property Name="Phone" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
-          <NavigationProperty Name="JobTitle" Relationship="Self.FK_TheaterWorkers_JobTitle" FromRole="TheaterWorkers" ToRole="JobTitle" />
           <NavigationProperty Name="TroupeOfThePlay" Relationship="Self.FK_TroupeOfThePlay_TheaterWorkers" FromRole="TheaterWorkers" ToRole="TroupeOfThePlay" />
+          <NavigationProperty Name="JobTitle" Relationship="TheatreModel.FK_TheaterWorkers_JobTitle" FromRole="TheaterWorkers" ToRole="JobTitle" />
         </EntityType>
         <EntityType Name="TourShedule">
           <Key>
@@ -314,7 +311,7 @@
           </Key>
           <Property Name="ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
           <Property Name="PlayID" Type="Int32" Nullable="false" />
-          <Property Name="Actor" Type="Int32" Nullable="false" />
+          <Property Name="ActorID" Type="Int32" Nullable="false" />
           <Property Name="Role" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
           <NavigationProperty Name="Plays" Relationship="Self.FK_TroupeOfThePlay_Plays" FromRole="TroupeOfThePlay" ToRole="Plays" />
           <NavigationProperty Name="TheaterWorkers" Relationship="Self.FK_TroupeOfThePlay_TheaterWorkers" FromRole="TroupeOfThePlay" ToRole="TheaterWorkers" />
@@ -336,18 +333,6 @@
             </Principal>
             <Dependent Role="Plays">
               <PropertyRef Name="GenreCode" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
-        <Association Name="FK_TheaterWorkers_JobTitle">
-          <End Role="JobTitle" Type="Self.JobTitle" Multiplicity="1" />
-          <End Role="TheaterWorkers" Type="Self.TheaterWorkers" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="JobTitle">
-              <PropertyRef Name="ID" />
-            </Principal>
-            <Dependent Role="TheaterWorkers">
-              <PropertyRef Name="JobTitleCode" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
@@ -407,7 +392,7 @@
               <PropertyRef Name="ID" />
             </Principal>
             <Dependent Role="TroupeOfThePlay">
-              <PropertyRef Name="Actor" />
+              <PropertyRef Name="ActorID" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
@@ -424,10 +409,6 @@
           <AssociationSet Name="FK_Plays_Genre" Association="Self.FK_Plays_Genre">
             <End Role="Genre" EntitySet="Genre" />
             <End Role="Plays" EntitySet="Plays" />
-          </AssociationSet>
-          <AssociationSet Name="FK_TheaterWorkers_JobTitle" Association="Self.FK_TheaterWorkers_JobTitle">
-            <End Role="JobTitle" EntitySet="JobTitle" />
-            <End Role="TheaterWorkers" EntitySet="TheaterWorkers" />
           </AssociationSet>
           <AssociationSet Name="FK_Plays_Type" Association="Self.FK_Plays_Type">
             <End Role="Type" EntitySet="Type" />
@@ -449,7 +430,23 @@
             <End Role="TheaterWorkers" EntitySet="TheaterWorkers" />
             <End Role="TroupeOfThePlay" EntitySet="TroupeOfThePlay" />
           </AssociationSet>
+          <AssociationSet Name="FK_TheaterWorkers_JobTitle" Association="TheatreModel.FK_TheaterWorkers_JobTitle">
+            <End Role="JobTitle" EntitySet="JobTitle" />
+            <End Role="TheaterWorkers" EntitySet="TheaterWorkers" />
+          </AssociationSet>
         </EntityContainer>
+        <Association Name="FK_TheaterWorkers_JobTitle">
+          <End Type="TheatreModel.JobTitle" Role="JobTitle" Multiplicity="1" />
+          <End Type="TheatreModel.TheaterWorkers" Role="TheaterWorkers" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="JobTitle">
+              <PropertyRef Name="ID" />
+            </Principal>
+            <Dependent Role="TheaterWorkers">
+              <PropertyRef Name="JobTitleCode" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
       </Schema>
     </edmx:ConceptualModels>
     <!-- C-S mapping content -->
@@ -514,9 +511,8 @@
                 <ScalarProperty Name="FirstName" ColumnName="FirstName" />
                 <ScalarProperty Name="LastName" ColumnName="LastName" />
                 <ScalarProperty Name="Patronymic" ColumnName="Patronymic" />
-                <ScalarProperty Name="YearOfBirth" ColumnName="YearOfBirth" />
-                <ScalarProperty Name="YearOfEmployment" ColumnName="YearOfEmployment" />
-                <ScalarProperty Name="Experience" ColumnName="Experience" />
+                <ScalarProperty Name="DateOfBirth" ColumnName="DateOfBirth" />
+                <ScalarProperty Name="DateOfEmployment" ColumnName="DateOfEmployment" />
                 <ScalarProperty Name="JobTitleCode" ColumnName="JobTitleCode" />
                 <ScalarProperty Name="Gender" ColumnName="Gender" />
                 <ScalarProperty Name="Address" ColumnName="Address" />
@@ -542,7 +538,7 @@
               <MappingFragment StoreEntitySet="TroupeOfThePlay">
                 <ScalarProperty Name="ID" ColumnName="ID" />
                 <ScalarProperty Name="PlayID" ColumnName="PlayID" />
-                <ScalarProperty Name="Actor" ColumnName="Actor" />
+                <ScalarProperty Name="ActorID" ColumnName="ActorID" />
                 <ScalarProperty Name="Role" ColumnName="Role" />
               </MappingFragment>
             </EntityTypeMapping>

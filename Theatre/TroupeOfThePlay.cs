@@ -16,7 +16,7 @@ namespace Theatre
     {
         public int ID { get; set; }
         public int PlayID { get; set; }
-        public int Actor { get; set; }
+        public int ActorID { get; set; }
         public string Role { get; set; }
     
         public virtual Plays Plays { get; set; }

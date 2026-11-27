@@ -1,0 +1,77 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Navigation;
+using System.Windows.Shapes;
+using System.Data.Entity;
+
+namespace Theatre
+{
+    public partial class PlaysManagement : Page
+    {
+        public PlaysManagement()
+        {
+            InitializeComponent();
+            LoadPlays();
+        }
+
+        private void LoadPlays()
+        {
+            var context = TheatreEntities.GetContext();
+            var plays = context.Plays.Include(p => p.Genre).Include(p => p.Type).ToList();
+            PlaysListView.ItemsSource = plays;
+        }
+
+        private void AddBtn_Click(object sender, RoutedEventArgs e)
+        {
+            AddEditPlayWindow window = new AddEditPlayWindow();
+            window.Owner = Application.Current.MainWindow;
+            if (window.ShowDialog() == true)
+            {
+                LoadPlays();
+            }
+        }
+
+        private void EditBtn_Click(object sender, RoutedEventArgs e)
+        {
+            if (PlaysListView.SelectedItem is Plays selectedPlay)
+            {
+                AddEditPlayWindow window = new AddEditPlayWindow(selectedPlay);
+                window.Owner = Application.Current.MainWindow;
+                if (window.ShowDialog() == true) LoadPlays();
+            }
+            else MessageBox.Show("Выберите спектакль!");
+        }
+        private void DeleteBtn_Click(object sender, RoutedEventArgs e)
+        {
+            if (PlaysListView.SelectedItem is Plays selectedPlay)
+            {
+                var result = MessageBox.Show($"Удалить спектакль '{selectedPlay.PlayName}'?", "Удаление", MessageBoxButton.YesNo);
+                if (result == MessageBoxResult.Yes)
+                {
+                    var context = TheatreEntities.GetContext();
+                    var playToDelete = context.Plays.FirstOrDefault(p => p.ID == selectedPlay.ID);
+                    if (playToDelete != null)
+                    {
+                        context.Plays.Remove(playToDelete);
+                        context.SaveChanges();
+                    }
+                    LoadPlays();
+                }
+            }
+            else
+            {
+                MessageBox.Show("Выберите спектакль для удаления!");
+            }
+        }
+    }
+}

@@ -24,7 +24,7 @@ namespace Theatre
     
         public int ID { get; set; }
         public string PlayName { get; set; }
-        public Nullable<int> DurationInMinutes { get; set; }
+        public int DurationInMinutes { get; set; }
         public string Director { get; set; }
         public string ProductionDesigner { get; set; }
         public string ConductorDirector { get; set; }
