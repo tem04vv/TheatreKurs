@@ -10,7 +10,6 @@ namespace Theatre
     {
         private Plays _currentPlay;
 
-        // «пустой» элемент для дирижёра
         private TheaterWorkers _emptyConductor;
 
         public AddEditPlayWindow() // Добавление
@@ -36,7 +35,6 @@ namespace Theatre
             TypeCB.SelectedValuePath = "ID";
             TypeCB.SelectedValue = play.TypeCode;
 
-            // Подставляем ФИО в комбобоксы (в БД хранится строка)
             SelectByName(DirectorCB, play.Director);
             SelectByName(DesignerCB, play.ProductionDesigner);
             SelectByName(ConductorCB, play.ConductorDirector);
@@ -49,19 +47,16 @@ namespace Theatre
             GenreCB.ItemsSource = context.Genre.ToList();
             TypeCB.ItemsSource = context.Type.ToList();
 
-            // Режиссер = JobTitleCode 3
             DirectorCB.ItemsSource = context.TheaterWorkers
                 .Where(w => w.JobTitleCode == 3)
                 .OrderBy(w => w.LastName)
                 .ToList();
 
-            // Художник = JobTitleCode 4
             DesignerCB.ItemsSource = context.TheaterWorkers
                 .Where(w => w.JobTitleCode == 4)
                 .OrderBy(w => w.LastName)
                 .ToList();
 
-            // Дирижер = JobTitleCode 6 + пункт «(нет)»
             var conductors = context.TheaterWorkers
                 .Where(w => w.JobTitleCode == 6)
                 .OrderBy(w => w.LastName)
@@ -72,7 +67,6 @@ namespace Theatre
             ConductorCB.ItemsSource = conductors;
         }
 
-        // Выбрать в комбобоксе элемент по строке ФИО; если не найден — оставить пусто
         private void SelectByName(ComboBox cb, string fullName)
         {
             if (string.IsNullOrWhiteSpace(fullName))
@@ -145,21 +139,30 @@ namespace Theatre
             var selectedDirector = DirectorCB.SelectedItem as TheaterWorkers;
             var selectedDesigner = DesignerCB.SelectedItem as TheaterWorkers;
 
-            // Дирижёр может быть не выбран / выбран «(нет)»
             TheaterWorkers selectedConductor = ConductorCB.SelectedItem as TheaterWorkers;
             if (selectedConductor == _emptyConductor)
                 selectedConductor = null;
 
-            // В БД пишем "Фамилия И.О."
             string directorName = selectedDirector.ShortName;
             string designerName = selectedDesigner.ShortName;
             string conductorName = selectedConductor?.ShortName;
+
+            var contextCheck = TheatreEntities.GetContext();
+            int currentId = _currentPlay != null ? _currentPlay.ID : 0;
+
+            bool isDuplicate = contextCheck.Plays.Any(p => p.PlayName == NameTB.Text && p.ID != currentId);
+
+            if (isDuplicate)
+            {
+                MessageBox.Show("Спектакль с таким названием уже существует!");
+                return;
+            }
 
             try
             {
                 var context = TheatreEntities.GetContext();
 
-                if (_currentPlay == null) // Добавление
+                if (_currentPlay == null) 
                 {
                     var newPlay = new Plays
                     {

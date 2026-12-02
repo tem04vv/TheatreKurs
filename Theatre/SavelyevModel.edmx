@@ -4,7 +4,7 @@
   <edmx:Runtime>
     <!-- SSDL content -->
     <edmx:StorageModels>
-    <Schema Namespace="Хранилище TheatreModel" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+      <Schema Namespace="Хранилище TheatreModel" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
         <EntityType Name="Genre">
           <Key>
             <PropertyRef Name="ID" />
@@ -67,6 +67,14 @@
           <Property Name="City" Type="nvarchar" MaxLength="50" Nullable="false" />
           <Property Name="Phone" Type="nvarchar" MaxLength="50" Nullable="false" />
         </EntityType>
+        <EntityType Name="TourPlays">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="TourID" Type="int" Nullable="false" />
+          <Property Name="PlayID" Type="int" Nullable="false" />
+        </EntityType>
         <EntityType Name="TourShedule">
           <Key>
             <PropertyRef Name="ID" />
@@ -76,7 +84,6 @@
           <Property Name="StartDate" Type="date" Nullable="false" />
           <Property Name="EndDate" Type="date" Nullable="false" />
           <Property Name="TourVenue" Type="nvarchar" MaxLength="200" Nullable="false" />
-          <Property Name="PlayID" Type="int" Nullable="false" />
         </EntityType>
         <EntityType Name="TroupeOfThePlay">
           <Key>
@@ -94,6 +101,32 @@
           <Property Name="ID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
           <Property Name="TypeName" Type="nvarchar" MaxLength="20" Nullable="false" />
         </EntityType>
+        <Association Name="FK__TourPlays__PlayI__06ED0088">
+          <End Role="Plays" Type="Self.Plays" Multiplicity="1" />
+          <End Role="TourPlays" Type="Self.TourPlays" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Plays">
+              <PropertyRef Name="ID" />
+            </Principal>
+            <Dependent Role="TourPlays">
+              <PropertyRef Name="PlayID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__TourPlays__TourI__05F8DC4F">
+          <End Role="TourShedule" Type="Self.TourShedule" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Role="TourPlays" Type="Self.TourPlays" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="TourShedule">
+              <PropertyRef Name="ID" />
+            </Principal>
+            <Dependent Role="TourPlays">
+              <PropertyRef Name="TourID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         <Association Name="FK_Plays_Genre">
           <End Role="Genre" Type="Self.Genre" Multiplicity="1" />
           <End Role="Plays" Type="Self.Plays" Multiplicity="*" />
@@ -142,18 +175,6 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK_TourShedule_Plays">
-          <End Role="Plays" Type="Self.Plays" Multiplicity="1" />
-          <End Role="TourShedule" Type="Self.TourShedule" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="Plays">
-              <PropertyRef Name="ID" />
-            </Principal>
-            <Dependent Role="TourShedule">
-              <PropertyRef Name="PlayID" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
         <Association Name="FK_TroupeOfThePlay_Plays">
           <End Role="Plays" Type="Self.Plays" Multiplicity="1" />
           <End Role="TroupeOfThePlay" Type="Self.TroupeOfThePlay" Multiplicity="*" />
@@ -185,9 +206,18 @@
           <EntitySet Name="sysdiagrams" EntityType="Self.sysdiagrams" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="TheaterRepertoire" EntityType="Self.TheaterRepertoire" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="TheaterWorkers" EntityType="Self.TheaterWorkers" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="TourPlays" EntityType="Self.TourPlays" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="TourShedule" EntityType="Self.TourShedule" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="TroupeOfThePlay" EntityType="Self.TroupeOfThePlay" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Type" EntityType="Self.Type" Schema="dbo" store:Type="Tables" />
+          <AssociationSet Name="FK__TourPlays__PlayI__06ED0088" Association="Self.FK__TourPlays__PlayI__06ED0088">
+            <End Role="Plays" EntitySet="Plays" />
+            <End Role="TourPlays" EntitySet="TourPlays" />
+          </AssociationSet>
+          <AssociationSet Name="FK__TourPlays__TourI__05F8DC4F" Association="Self.FK__TourPlays__TourI__05F8DC4F">
+            <End Role="TourShedule" EntitySet="TourShedule" />
+            <End Role="TourPlays" EntitySet="TourPlays" />
+          </AssociationSet>
           <AssociationSet Name="FK_Plays_Genre" Association="Self.FK_Plays_Genre">
             <End Role="Genre" EntitySet="Genre" />
             <End Role="Plays" EntitySet="Plays" />
@@ -204,10 +234,6 @@
             <End Role="JobTitle" EntitySet="JobTitle" />
             <End Role="TheaterWorkers" EntitySet="TheaterWorkers" />
           </AssociationSet>
-          <AssociationSet Name="FK_TourShedule_Plays" Association="Self.FK_TourShedule_Plays">
-            <End Role="Plays" EntitySet="Plays" />
-            <End Role="TourShedule" EntitySet="TourShedule" />
-          </AssociationSet>
           <AssociationSet Name="FK_TroupeOfThePlay_Plays" Association="Self.FK_TroupeOfThePlay_Plays">
             <End Role="Plays" EntitySet="Plays" />
             <End Role="TroupeOfThePlay" EntitySet="TroupeOfThePlay" />
@@ -217,7 +243,8 @@
             <End Role="TroupeOfThePlay" EntitySet="TroupeOfThePlay" />
           </AssociationSet>
         </EntityContainer>
-      </Schema></edmx:StorageModels>
+      </Schema>
+    </edmx:StorageModels>
     <!-- CSDL content -->
     <edmx:ConceptualModels>
       <Schema Namespace="TheatreModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
@@ -235,7 +262,7 @@
           </Key>
           <Property Name="ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
           <Property Name="JobTitleName" Type="String" MaxLength="30" FixedLength="false" Unicode="true" Nullable="false" />
-          <NavigationProperty Name="TheaterWorkers" Relationship="TheatreModel.FK_TheaterWorkers_JobTitle" FromRole="JobTitle" ToRole="TheaterWorkers" />
+          <NavigationProperty Name="TheaterWorkers" Relationship="Self.FK_TheaterWorkers_JobTitle" FromRole="JobTitle" ToRole="TheaterWorkers" />
         </EntityType>
         <EntityType Name="Plays">
           <Key>
@@ -251,9 +278,9 @@
           <Property Name="GenreCode" Type="Int32" Nullable="false" />
           <Property Name="TypeCode" Type="Int32" Nullable="false" />
           <NavigationProperty Name="Genre" Relationship="Self.FK_Plays_Genre" FromRole="Plays" ToRole="Genre" />
+          <NavigationProperty Name="TourPlays" Relationship="Self.FK__TourPlays__PlayI__06ED0088" FromRole="Plays" ToRole="TourPlays" />
           <NavigationProperty Name="Type" Relationship="Self.FK_Plays_Type" FromRole="Plays" ToRole="Type" />
           <NavigationProperty Name="TheaterRepertoire" Relationship="Self.FK_TheaterRepertoire_Plays" FromRole="Plays" ToRole="TheaterRepertoire" />
-          <NavigationProperty Name="TourShedule" Relationship="Self.FK_TourShedule_Plays" FromRole="Plays" ToRole="TourShedule" />
           <NavigationProperty Name="TroupeOfThePlay" Relationship="Self.FK_TroupeOfThePlay_Plays" FromRole="Plays" ToRole="TroupeOfThePlay" />
         </EntityType>
         <EntityType Name="sysdiagrams">
@@ -290,8 +317,18 @@
           <Property Name="Address" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
           <Property Name="City" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
           <Property Name="Phone" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+          <NavigationProperty Name="JobTitle" Relationship="Self.FK_TheaterWorkers_JobTitle" FromRole="TheaterWorkers" ToRole="JobTitle" />
           <NavigationProperty Name="TroupeOfThePlay" Relationship="Self.FK_TroupeOfThePlay_TheaterWorkers" FromRole="TheaterWorkers" ToRole="TroupeOfThePlay" />
-          <NavigationProperty Name="JobTitle" Relationship="TheatreModel.FK_TheaterWorkers_JobTitle" FromRole="TheaterWorkers" ToRole="JobTitle" />
+        </EntityType>
+        <EntityType Name="TourPlays">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="TourID" Type="Int32" Nullable="false" />
+          <Property Name="PlayID" Type="Int32" Nullable="false" />
+          <NavigationProperty Name="Plays" Relationship="Self.FK__TourPlays__PlayI__06ED0088" FromRole="TourPlays" ToRole="Plays" />
+          <NavigationProperty Name="TourShedule" Relationship="Self.FK__TourPlays__TourI__05F8DC4F" FromRole="TourPlays" ToRole="TourShedule" />
         </EntityType>
         <EntityType Name="TourShedule">
           <Key>
@@ -302,8 +339,7 @@
           <Property Name="StartDate" Type="DateTime" Nullable="false" Precision="0" />
           <Property Name="EndDate" Type="DateTime" Nullable="false" Precision="0" />
           <Property Name="TourVenue" Type="String" MaxLength="200" FixedLength="false" Unicode="true" Nullable="false" />
-          <Property Name="PlayID" Type="Int32" Nullable="false" />
-          <NavigationProperty Name="Plays" Relationship="Self.FK_TourShedule_Plays" FromRole="TourShedule" ToRole="Plays" />
+          <NavigationProperty Name="TourPlays" Relationship="Self.FK__TourPlays__TourI__05F8DC4F" FromRole="TourShedule" ToRole="TourPlays" />
         </EntityType>
         <EntityType Name="TroupeOfThePlay">
           <Key>
@@ -336,6 +372,30 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <Association Name="FK_TheaterWorkers_JobTitle">
+          <End Role="JobTitle" Type="Self.JobTitle" Multiplicity="1" />
+          <End Role="TheaterWorkers" Type="Self.TheaterWorkers" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="JobTitle">
+              <PropertyRef Name="ID" />
+            </Principal>
+            <Dependent Role="TheaterWorkers">
+              <PropertyRef Name="JobTitleCode" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__TourPlays__PlayI__06ED0088">
+          <End Role="Plays" Type="Self.Plays" Multiplicity="1" />
+          <End Role="TourPlays" Type="Self.TourPlays" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Plays">
+              <PropertyRef Name="ID" />
+            </Principal>
+            <Dependent Role="TourPlays">
+              <PropertyRef Name="PlayID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         <Association Name="FK_Plays_Type">
           <End Role="Type" Type="Self.Type" Multiplicity="1" />
           <End Role="Plays" Type="Self.Plays" Multiplicity="*" />
@@ -356,18 +416,6 @@
               <PropertyRef Name="ID" />
             </Principal>
             <Dependent Role="TheaterRepertoire">
-              <PropertyRef Name="PlayID" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
-        <Association Name="FK_TourShedule_Plays">
-          <End Role="Plays" Type="Self.Plays" Multiplicity="1" />
-          <End Role="TourShedule" Type="Self.TourShedule" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="Plays">
-              <PropertyRef Name="ID" />
-            </Principal>
-            <Dependent Role="TourShedule">
               <PropertyRef Name="PlayID" />
             </Dependent>
           </ReferentialConstraint>
@@ -396,6 +444,20 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <Association Name="FK__TourPlays__TourI__05F8DC4F">
+          <End Role="TourShedule" Type="Self.TourShedule" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Role="TourPlays" Type="Self.TourPlays" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="TourShedule">
+              <PropertyRef Name="ID" />
+            </Principal>
+            <Dependent Role="TourPlays">
+              <PropertyRef Name="TourID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         <EntityContainer Name="TheatreEntities" annotation:LazyLoadingEnabled="true">
           <EntitySet Name="Genre" EntityType="Self.Genre" />
           <EntitySet Name="JobTitle" EntityType="Self.JobTitle" />
@@ -403,12 +465,21 @@
           <EntitySet Name="sysdiagrams" EntityType="Self.sysdiagrams" />
           <EntitySet Name="TheaterRepertoire" EntityType="Self.TheaterRepertoire" />
           <EntitySet Name="TheaterWorkers" EntityType="Self.TheaterWorkers" />
+          <EntitySet Name="TourPlays" EntityType="Self.TourPlays" />
           <EntitySet Name="TourShedule" EntityType="Self.TourShedule" />
           <EntitySet Name="TroupeOfThePlay" EntityType="Self.TroupeOfThePlay" />
           <EntitySet Name="Type" EntityType="Self.Type" />
           <AssociationSet Name="FK_Plays_Genre" Association="Self.FK_Plays_Genre">
             <End Role="Genre" EntitySet="Genre" />
             <End Role="Plays" EntitySet="Plays" />
+          </AssociationSet>
+          <AssociationSet Name="FK_TheaterWorkers_JobTitle" Association="Self.FK_TheaterWorkers_JobTitle">
+            <End Role="JobTitle" EntitySet="JobTitle" />
+            <End Role="TheaterWorkers" EntitySet="TheaterWorkers" />
+          </AssociationSet>
+          <AssociationSet Name="FK__TourPlays__PlayI__06ED0088" Association="Self.FK__TourPlays__PlayI__06ED0088">
+            <End Role="Plays" EntitySet="Plays" />
+            <End Role="TourPlays" EntitySet="TourPlays" />
           </AssociationSet>
           <AssociationSet Name="FK_Plays_Type" Association="Self.FK_Plays_Type">
             <End Role="Type" EntitySet="Type" />
@@ -418,10 +489,6 @@
             <End Role="Plays" EntitySet="Plays" />
             <End Role="TheaterRepertoire" EntitySet="TheaterRepertoire" />
           </AssociationSet>
-          <AssociationSet Name="FK_TourShedule_Plays" Association="Self.FK_TourShedule_Plays">
-            <End Role="Plays" EntitySet="Plays" />
-            <End Role="TourShedule" EntitySet="TourShedule" />
-          </AssociationSet>
           <AssociationSet Name="FK_TroupeOfThePlay_Plays" Association="Self.FK_TroupeOfThePlay_Plays">
             <End Role="Plays" EntitySet="Plays" />
             <End Role="TroupeOfThePlay" EntitySet="TroupeOfThePlay" />
@@ -430,23 +497,11 @@
             <End Role="TheaterWorkers" EntitySet="TheaterWorkers" />
             <End Role="TroupeOfThePlay" EntitySet="TroupeOfThePlay" />
           </AssociationSet>
-          <AssociationSet Name="FK_TheaterWorkers_JobTitle" Association="TheatreModel.FK_TheaterWorkers_JobTitle">
-            <End Role="JobTitle" EntitySet="JobTitle" />
-            <End Role="TheaterWorkers" EntitySet="TheaterWorkers" />
+          <AssociationSet Name="FK__TourPlays__TourI__05F8DC4F" Association="Self.FK__TourPlays__TourI__05F8DC4F">
+            <End Role="TourShedule" EntitySet="TourShedule" />
+            <End Role="TourPlays" EntitySet="TourPlays" />
           </AssociationSet>
         </EntityContainer>
-        <Association Name="FK_TheaterWorkers_JobTitle">
-          <End Type="TheatreModel.JobTitle" Role="JobTitle" Multiplicity="1" />
-          <End Type="TheatreModel.TheaterWorkers" Role="TheaterWorkers" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="JobTitle">
-              <PropertyRef Name="ID" />
-            </Principal>
-            <Dependent Role="TheaterWorkers">
-              <PropertyRef Name="JobTitleCode" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
       </Schema>
     </edmx:ConceptualModels>
     <!-- C-S mapping content -->
@@ -521,6 +576,15 @@
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
+          <EntitySetMapping Name="TourPlays">
+            <EntityTypeMapping TypeName="TheatreModel.TourPlays">
+              <MappingFragment StoreEntitySet="TourPlays">
+                <ScalarProperty Name="ID" ColumnName="ID" />
+                <ScalarProperty Name="TourID" ColumnName="TourID" />
+                <ScalarProperty Name="PlayID" ColumnName="PlayID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
           <EntitySetMapping Name="TourShedule">
             <EntityTypeMapping TypeName="TheatreModel.TourShedule">
               <MappingFragment StoreEntitySet="TourShedule">
@@ -529,7 +593,6 @@
                 <ScalarProperty Name="StartDate" ColumnName="StartDate" />
                 <ScalarProperty Name="EndDate" ColumnName="EndDate" />
                 <ScalarProperty Name="TourVenue" ColumnName="TourVenue" />
-                <ScalarProperty Name="PlayID" ColumnName="PlayID" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

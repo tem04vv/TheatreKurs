@@ -14,13 +14,19 @@ namespace Theatre
     
     public partial class TourShedule
     {
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2214:DoNotCallOverridableMethodsInConstructors")]
+        public TourShedule()
+        {
+            this.TourPlays = new HashSet<TourPlays>();
+        }
+    
         public int ID { get; set; }
         public string NameOfTheTour { get; set; }
         public System.DateTime StartDate { get; set; }
         public System.DateTime EndDate { get; set; }
         public string TourVenue { get; set; }
-        public int PlayID { get; set; }
     
-        public virtual Plays Plays { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<TourPlays> TourPlays { get; set; }
     }
 }

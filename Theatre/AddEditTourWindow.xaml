@@ -1,7 +1,7 @@
 ﻿<Window x:Class="Theatre.AddEditTourWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Добавление гастролей" Height="400" Width="400" WindowStartupLocation="CenterOwner" FontFamily="Georgia">
+        Title="Добавление гастролей" Height="450" Width="400" WindowStartupLocation="CenterOwner" FontFamily="Georgia">
 
     <Grid Margin="10">
         <Grid.RowDefinitions>
@@ -16,8 +16,8 @@
             <TextBlock Text="Место проведения:" Margin="0,5,0,0"/>
             <TextBox Name="VenueTB" Height="25"/>
 
-            <TextBlock Text="Спектакль:" Margin="0,5,0,0"/>
-            <ComboBox Name="PlaysCB" Height="25" DisplayMemberPath="PlayName"/>
+            <TextBlock Text="Спектакли:" Margin="0,5,0,0"/>
+            <ListBox Name="PlaysLB" Height="100" SelectionMode="Multiple" DisplayMemberPath="PlayName"/>
 
             <TextBlock Text="Дата начала:" Margin="0,5,0,0"/>
             <DatePicker Name="StartDateDP" Height="25"/>

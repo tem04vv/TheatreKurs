@@ -112,6 +112,9 @@
     <Compile Include="TheaterWorkers.cs">
       <DependentUpon>SavelyevModel.tt</DependentUpon>
     </Compile>
+    <Compile Include="TourPlays.cs">
+      <DependentUpon>SavelyevModel.tt</DependentUpon>
+    </Compile>
     <Compile Include="TourShedule.cs">
       <DependentUpon>SavelyevModel.tt</DependentUpon>
     </Compile>

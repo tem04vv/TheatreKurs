@@ -79,21 +79,46 @@
                                 <RowDefinition Height="20"/>
                                 <RowDefinition Height="20"/>
                             </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="150"/>
+                            </Grid.ColumnDefinitions>
 
-                            <TextBlock Text="{Binding Plays.PlayName}" FontSize="18" FontWeight="Bold" HorizontalAlignment="Left" Margin="5,0,0,0"></TextBlock>
-                       
-                            <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Left" Margin="5,0,0,0" > 
+                            <TextBlock Text="{Binding Plays.PlayName}" FontSize="18" FontWeight="Bold" HorizontalAlignment="Left" Margin="5,0,0,0" Grid.Column="0"></TextBlock>
+
+                            <TextBlock Grid.Column="1" HorizontalAlignment="Right" Margin="0,5,10,0" FontSize="15" FontWeight="Bold">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Text" Value="{Binding Status}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Status}" Value="Планируется">
+                                                <Setter Property="Foreground" Value="Blue"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Status}" Value="Идет">
+                                                <Setter Property="Foreground" Value="Green"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Status}" Value="Завершен">
+                                                <Setter Property="Foreground" Value="Red"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+
+                            <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Left" Margin="5,0,0,0" Grid.ColumnSpan="2">
                                 <TextBlock Text="{Binding Plays.Genre.GenreName, StringFormat=Жанр: {0}}" FontSize="15"></TextBlock>
                                 <TextBlock Text=", " FontSize="18"></TextBlock>
                                 <TextBlock Text="{Binding Plays.Type.TypeName, StringFormat=Тип: {0}}" FontSize="15"></TextBlock>
                             </StackPanel>
-                            <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Left" Margin="5,0,0,0" >
+
+                            <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Left" Margin="5,0,0,0" Grid.ColumnSpan="2">
                                 <TextBlock Text="{Binding Plays.Author, StringFormat=Автор: {0}}" FontSize="15"></TextBlock>
                                 <TextBlock Text=", " FontSize="18"></TextBlock>
                                 <TextBlock Text="{Binding Plays.Director, StringFormat=Режиссер: {0}}" FontSize="15"></TextBlock>
                             </StackPanel>
-                            <TextBlock Text="{Binding DayTime, StringFormat=Дата и время: {0:dd.MM.yyyy HH:mm}}" Grid.Row="3" HorizontalAlignment="Left" Margin="5,0,0,0" FontSize="15"></TextBlock>
-                            <TextBlock Text="{Binding Plays.DurationInMinutes, StringFormat=Длительность: {0} мин.}" Grid.Row="4" HorizontalAlignment="Left" Margin="5,0,0,0" FontSize="15"></TextBlock>
+
+                            <TextBlock Text="{Binding DayTime, StringFormat=Дата и время: {0:dd.MM.yyyy HH:mm}}" Grid.Row="3" HorizontalAlignment="Left" Margin="5,0,0,0" FontSize="15" Grid.ColumnSpan="2"></TextBlock>
+                            <TextBlock Text="{Binding Plays.DurationInMinutes, StringFormat=Длительность: {0} мин.}" Grid.Row="4" HorizontalAlignment="Left" Margin="5,0,0,0" FontSize="15" Grid.ColumnSpan="2"></TextBlock>
                         </Grid>
                     </Border>
                 </DataTemplate>
@@ -104,6 +129,7 @@
             <Button Content="Добавить сеанс" Name="AddBtn" FontSize="17" Height="27" Width="150" Click="AddBtn_Click"></Button>
             <Button Content="Редактировать" Name="EditBtn" FontSize="17" Height="27" Width="150" Click="EditBtn_Click"></Button>
             <Button Content="Удалить" Name="DeleteBtn" FontSize="17" Height="27" Width="150" Background="Red" Click="DeleteBtn_Click"></Button>
+            <Button Content="Восстановить" Name="RestoreBtn" FontSize="17" Height="27" Width="150" Click="RestoreBtn_Click"/>
         </StackPanel>
 
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0">

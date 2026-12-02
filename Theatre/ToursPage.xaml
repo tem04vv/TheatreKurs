@@ -52,7 +52,13 @@
                             </Grid.ColumnDefinitions>
 
                             <TextBlock Text="{Binding NameOfTheTour}" Grid.Column="0" FontSize="15" Margin="5,0,0,0"/>
-                            <TextBlock Text="{Binding Plays.PlayName}" Grid.Column="1" FontSize="15"/>
+                            <ItemsControl ItemsSource="{Binding TourPlays}" Grid.Column="1">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Plays.PlayName}" FontSize="15"/>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                             <TextBlock Text="{Binding StartDate, StringFormat={}{0:dd.MM.yyyy}}" Grid.Column="2" FontSize="15"/>
                             <TextBlock Text="{Binding EndDate, StringFormat={}{0:dd.MM.yyyy}}" Grid.Column="3" FontSize="15"/>
                             <TextBlock Text="{Binding TourVenue}" Grid.Column="4" FontSize="15"/>

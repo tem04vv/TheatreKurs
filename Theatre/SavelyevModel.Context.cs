@@ -40,6 +40,7 @@ namespace Theatre
         public virtual DbSet<sysdiagrams> sysdiagrams { get; set; }
         public virtual DbSet<TheaterRepertoire> TheaterRepertoire { get; set; }
         public virtual DbSet<TheaterWorkers> TheaterWorkers { get; set; }
+        public virtual DbSet<TourPlays> TourPlays { get; set; }
         public virtual DbSet<TourShedule> TourShedule { get; set; }
         public virtual DbSet<TroupeOfThePlay> TroupeOfThePlay { get; set; }
         public virtual DbSet<Type> Type { get; set; }

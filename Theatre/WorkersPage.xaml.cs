@@ -18,7 +18,6 @@ namespace Theatre
         private void LoadWorkers()
         {
             var context = TheatreEntities.GetContext();
-
             var workers = context.TheaterWorkers.Include(w => w.JobTitle).ToList();
             WorkersListView.ItemsSource = workers;
         }
@@ -27,11 +26,7 @@ namespace Theatre
         {
             AddEditWorkerWindow window = new AddEditWorkerWindow();
             window.Owner = Application.Current.MainWindow;
-
-            if (window.ShowDialog() == true)
-            {
-                LoadWorkers();
-            }
+            if (window.ShowDialog() == true) LoadWorkers();
         }
 
         private void EditBtn_Click(object sender, RoutedEventArgs e)
@@ -42,57 +37,36 @@ namespace Theatre
                 window.Owner = Application.Current.MainWindow;
                 if (window.ShowDialog() == true) LoadWorkers();
             }
-            else
-                MessageBox.Show("Выберите сотрудника!");
+            else MessageBox.Show("Выберите сотрудника!");
         }
 
         private void DeleteBtn_Click(object sender, RoutedEventArgs e)
         {
             if (WorkersListView.SelectedItem is TheaterWorkers selectedWorker)
             {
-                var result = MessageBox.Show(
-                    $"Удалить сотрудника {selectedWorker.FullName}?",
-                    "Удаление",
-                    MessageBoxButton.YesNo);
-                if (result != MessageBoxResult.Yes) return;
-
                 var context = TheatreEntities.GetContext();
 
-                try
+                var roles = context.TroupeOfThePlay.Include(t => t.Plays).Where(t => t.ActorID == selectedWorker.ID).ToList();
+                if (roles.Count > 0)
                 {
-                    var roles = context.TroupeOfThePlay
-                        .Where(t => t.ActorID == selectedWorker.ID)
-                        .ToList();
+                    string playsList = string.Join(", ", roles.Select(r => r.Plays.PlayName).Distinct());
+                    MessageBox.Show($"Нельзя удалить сотрудника! Он играет в спектаклях: {playsList}", "Ошибка");
+                    return;
+                }
 
-                    if (roles.Count > 0)
-                    {
-                        context.TroupeOfThePlay.RemoveRange(roles);
-                    }
-
-                    var workerToDelete = context.TheaterWorkers
-                        .FirstOrDefault(w => w.ID == selectedWorker.ID);
-
+                var result = MessageBox.Show($"Удалить сотрудника {selectedWorker.FullName}?", "Удаление", MessageBoxButton.YesNo);
+                if (result == MessageBoxResult.Yes)
+                {
+                    var workerToDelete = context.TheaterWorkers.FirstOrDefault(w => w.ID == selectedWorker.ID);
                     if (workerToDelete != null)
                     {
                         context.TheaterWorkers.Remove(workerToDelete);
+                        context.SaveChanges();
                     }
-
-                    context.SaveChanges();
                     LoadWorkers();
                 }
-                catch (Exception ex)
-                {
-                    MessageBox.Show(
-                        "Не удалось удалить сотрудника. Возможно, есть связанные записи.\n" + ex.Message,
-                        "Ошибка",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Error);
-                }
             }
-            else
-            {
-                MessageBox.Show("Выберите сотрудника для удаления!");
-            }
+            else MessageBox.Show("Выберите сотрудника для удаления!");
         }
     }
 }

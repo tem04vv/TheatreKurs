@@ -1,17 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 using System.Data.Entity;
 
 namespace Theatre
@@ -27,7 +18,7 @@ namespace Theatre
         private void LoadTours()
         {
             var context = TheatreEntities.GetContext();
-            var tours = context.TourShedule.Include(t => t.Plays).ToList();
+            var tours = context.TourShedule.Include(t => t.TourPlays.Select(tp => tp.Plays)).ToList();
             ToursListView.ItemsSource = tours;
         }
 
@@ -35,11 +26,9 @@ namespace Theatre
         {
             AddEditTourWindow window = new AddEditTourWindow();
             window.Owner = Application.Current.MainWindow;
-            if (window.ShowDialog() == true)
-            {
-                LoadTours();
-            }
+            if (window.ShowDialog() == true) LoadTours();
         }
+
         private void EditBtn_Click(object sender, RoutedEventArgs e)
         {
             if (ToursListView.SelectedItem is TourShedule selectedTour)
@@ -50,6 +39,7 @@ namespace Theatre
             }
             else MessageBox.Show("Выберите гастроли!");
         }
+
         private void DeleteBtn_Click(object sender, RoutedEventArgs e)
         {
             if (ToursListView.SelectedItem is TourShedule selectedTour)
@@ -61,16 +51,20 @@ namespace Theatre
                     var tourToDelete = context.TourShedule.FirstOrDefault(t => t.ID == selectedTour.ID);
                     if (tourToDelete != null)
                     {
-                        context.TourShedule.Remove(tourToDelete);
-                        context.SaveChanges();
+                        try
+                        {
+                            context.TourShedule.Remove(tourToDelete);
+                            context.SaveChanges();
+                        }
+                        catch
+                        {
+                            MessageBox.Show("Ошибка при удалении. Возможно, к гастролям привязаны спектакли.");
+                        }
                     }
                     LoadTours();
                 }
             }
-            else
-            {
-                MessageBox.Show("Выберите гастроли для удаления!");
-            }
+            else MessageBox.Show("Выберите гастроли для удаления!");
         }
     }
 }

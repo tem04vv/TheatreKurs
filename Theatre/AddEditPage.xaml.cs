@@ -86,6 +86,18 @@ namespace Theatre
 
             var context = TheatreEntities.GetContext();
 
+            var tourConflict = context.TourPlays
+                .Include(tp => tp.TourShedule)
+                .Where(tp => tp.PlayID == selectedPlay.ID)
+                .Select(tp => tp.TourShedule)
+                .FirstOrDefault(t => t.StartDate <= fullDateTime.Date && t.EndDate >= fullDateTime.Date);
+
+            if (tourConflict != null)
+            {
+                MessageBox.Show($"Этот спектакль на гастролях: {tourConflict.TourVenue} (с {tourConflict.StartDate:dd.MM.yyyy} по {tourConflict.EndDate:dd.MM.yyyy})!\nСеанс поставить нельзя.");
+                return;
+            }
+
             var query = context.TheaterRepertoire.Where(r => r.DayTime.Year == fullDateTime.Year && r.DayTime.Month == fullDateTime.Month);
 
             if (_currentRepertoire != null)

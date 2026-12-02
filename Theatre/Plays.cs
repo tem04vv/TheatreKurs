@@ -17,8 +17,8 @@ namespace Theatre
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2214:DoNotCallOverridableMethodsInConstructors")]
         public Plays()
         {
+            this.TourPlays = new HashSet<TourPlays>();
             this.TheaterRepertoire = new HashSet<TheaterRepertoire>();
-            this.TourShedule = new HashSet<TourShedule>();
             this.TroupeOfThePlay = new HashSet<TroupeOfThePlay>();
         }
     
@@ -33,11 +33,11 @@ namespace Theatre
         public int TypeCode { get; set; }
     
         public virtual Genre Genre { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<TourPlays> TourPlays { get; set; }
         public virtual Type Type { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<TheaterRepertoire> TheaterRepertoire { get; set; }
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-        public virtual ICollection<TourShedule> TourShedule { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<TroupeOfThePlay> TroupeOfThePlay { get; set; }
     }

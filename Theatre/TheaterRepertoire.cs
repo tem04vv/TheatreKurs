@@ -17,7 +17,15 @@ namespace Theatre
         public int ID { get; set; }
         public int PlayID { get; set; }
         public System.DateTime DayTime { get; set; }
-    
+        public string Status
+        {
+            get
+            {
+                if (DayTime > DateTime.Now) return "Планируется";
+                else if (DayTime <= DateTime.Now && DayTime.AddMinutes(Plays.DurationInMinutes) >= DateTime.Now) return "Идет";
+                else return "Завершен";
+            }
+        }
         public virtual Plays Plays { get; set; }
     }
 }

@@ -63,16 +63,16 @@ namespace Theatre
             var context = TheatreEntities.GetContext();
 
             int repertoireCount = context.TheaterRepertoire.Count(r => r.PlayID == selectedPlay.ID);
-            int toursCount = context.TourShedule.Count(t => t.PlayID == selectedPlay.ID);
             int troupeCount = context.TroupeOfThePlay.Count(t => t.PlayID == selectedPlay.ID);
+            int toursCount = context.TourPlays.Count(tp => tp.PlayID == selectedPlay.ID); 
 
             string warning = $"Удалить спектакль '{selectedPlay.PlayName}'?";
             if (repertoireCount + toursCount + troupeCount > 0)
             {
                 warning += $"\n\nВместе с ним будут удалены:\n" +
                            $"— сеансов: {repertoireCount}\n" +
-                           $"— гастролей: {toursCount}\n" +
-                           $"— ролей в труппе: {troupeCount}";
+                           $"— ролей в труппе: {troupeCount}\n" +
+                           $"— связей с гастролями: {toursCount}";
             }
 
             var result = MessageBox.Show(warning, "Удаление", MessageBoxButton.YesNo, MessageBoxImage.Warning);
@@ -80,23 +80,17 @@ namespace Theatre
 
             try
             {
-                var repertoire = context.TheaterRepertoire
-                    .Where(r => r.PlayID == selectedPlay.ID)
-                    .ToList();
+                var repertoire = context.TheaterRepertoire.Where(r => r.PlayID == selectedPlay.ID).ToList();
                 if (repertoire.Count > 0)
                     context.TheaterRepertoire.RemoveRange(repertoire);
 
-                var tours = context.TourShedule
-                    .Where(t => t.PlayID == selectedPlay.ID)
-                    .ToList();
-                if (tours.Count > 0)
-                    context.TourShedule.RemoveRange(tours);
-
-                var troupe = context.TroupeOfThePlay
-                    .Where(t => t.PlayID == selectedPlay.ID)
-                    .ToList();
+                var troupe = context.TroupeOfThePlay.Where(t => t.PlayID == selectedPlay.ID).ToList();
                 if (troupe.Count > 0)
                     context.TroupeOfThePlay.RemoveRange(troupe);
+
+                var tourLinks = context.TourPlays.Where(tp => tp.PlayID == selectedPlay.ID).ToList();
+                if (tourLinks.Count > 0)
+                    context.TourPlays.RemoveRange(tourLinks);
 
                 var playToDelete = context.Plays.FirstOrDefault(p => p.ID == selectedPlay.ID);
                 if (playToDelete != null)

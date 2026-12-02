@@ -14,7 +14,7 @@ namespace Theatre
             InitializeComponent();
             LoadJobTitles();
             Title = "Добавление сотрудника";
-            EmploymentDateDP.SelectedDate = DateTime.Today; // автозаполнение
+            EmploymentDateDP.SelectedDate = DateTime.Today;
         }
 
         public AddEditWorkerWindow(TheaterWorkers worker) // Редактирование
@@ -33,8 +33,8 @@ namespace Theatre
             CityTB.Text = worker.City;
             AddressTB.Text = worker.Address;
 
-            JobTitleCB.SelectedValuePath = "ID";          // сначала путь
-            JobTitleCB.SelectedValue = worker.JobTitleCode; // потом значение
+            JobTitleCB.SelectedValuePath = "ID";
+            JobTitleCB.SelectedValue = worker.JobTitleCode;
 
             if (worker.Gender == "М") GenderCB.SelectedIndex = 0;
             else GenderCB.SelectedIndex = 1;
@@ -48,102 +48,47 @@ namespace Theatre
 
         private void SaveBtn_Click(object sender, RoutedEventArgs e)
         {
-            // проверка фамилии имени
-            if (string.IsNullOrWhiteSpace(SurnameTB.Text))
-            {
-                MessageBox.Show("Введите фамилию!");
-                return;
-            }
-            if (string.IsNullOrWhiteSpace(NameTB.Text))
-            {
-                MessageBox.Show("Введите имя!");
-                return;
-            }
+            if (string.IsNullOrWhiteSpace(SurnameTB.Text)) { MessageBox.Show("Введите фамилию!"); return; }
+            if (string.IsNullOrWhiteSpace(NameTB.Text)) { MessageBox.Show("Введите имя!"); return; }
 
-            // проверка даты рождения
-            if (BirthDateDP.SelectedDate == null)
-            {
-                MessageBox.Show("Выберите дату рождения!");
-                return;
-            }
-            if (BirthDateDP.SelectedDate > DateTime.Today)
-            {
-                MessageBox.Show("Дата рождения не может быть в будущем!");
-                return;
-            }
+            if (BirthDateDP.SelectedDate == null) { MessageBox.Show("Выберите дату рождения!"); return; }
+            if (EmploymentDateDP.SelectedDate == null) { MessageBox.Show("Выберите дату поступления!"); return; }
+
+            if (BirthDateDP.SelectedDate > DateTime.Today) { MessageBox.Show("Дата рождения не может быть в будущем!"); return; }
+            if (EmploymentDateDP.SelectedDate > DateTime.Today) { MessageBox.Show("Дата поступления не может быть в будущем!"); return; }
+
             if (BirthDateDP.SelectedDate > EmploymentDateDP.SelectedDate)
             {
                 MessageBox.Show("Дата рождения не может быть позже даты поступления!");
                 return;
             }
 
-            // проверка даты поступления
-            if (EmploymentDateDP.SelectedDate == null)
-            {
-                MessageBox.Show("Выберите дату поступления!");
-                return;
-            }
-            if (EmploymentDateDP.SelectedDate > DateTime.Today)
-            {
-                MessageBox.Show("Дата поступления не может быть в будущем!");
-                return;
-            }
-            if (EmploymentDateDP.SelectedDate < BirthDateDP.SelectedDate)
-            {
-                MessageBox.Show("Дата поступления не может быть раньше даты рождения!");
-                return;
-            }
+            if (JobTitleCB.SelectedItem == null) { MessageBox.Show("Выберите должность!"); return; }
+            if (GenderCB.SelectedItem == null) { MessageBox.Show("Выберите пол!"); return; }
+            if (string.IsNullOrWhiteSpace(AddressTB.Text)) { MessageBox.Show("Введите адрес!"); return; }
+            if (string.IsNullOrWhiteSpace(CityTB.Text)) { MessageBox.Show("Введите название города!"); return; }
 
-            // проверка должности
-            if (JobTitleCB.SelectedItem == null)
-            {
-                MessageBox.Show("Выберите должность!");
-                return;
-            }
-
-            // Проверка пола
-            if (GenderCB.SelectedItem == null)
-            {
-                MessageBox.Show("Выберите пол!");
-                return;
-            }
-
-            // проверка адреса
-            if (string.IsNullOrWhiteSpace(AddressTB.Text))
-            {
-                MessageBox.Show("Введите адрес!");
-                return;
-            }
-
-            // проверка города
-            if (string.IsNullOrWhiteSpace(CityTB.Text))
-            {
-                MessageBox.Show("Введите название города!");
-                return;
-            }
-
-            // проверка телефона
             string phone = PhoneTB.Text.Trim();
-            if (string.IsNullOrWhiteSpace(phone))
-            {
-                MessageBox.Show("Введите телефон!");
-                return;
-            }
-
-            if (!phone.All(char.IsDigit))
-            {
-                MessageBox.Show("Телефон должен содержать только цифры!");
-                return;
-            }
-
-            if (phone.Length < 10 || phone.Length > 12)
-            {
-                MessageBox.Show("Неверная длина номера телефона (должно быть 10-12 цифр)!");
-                return;
-            }
+            if (string.IsNullOrWhiteSpace(phone)) { MessageBox.Show("Введите телефон!"); return; }
+            if (!phone.All(char.IsDigit)) { MessageBox.Show("Телефон должен содержать только цифры!"); return; }
+            if (phone.Length < 10 || phone.Length > 12) { MessageBox.Show("Неверная длина номера телефона (должно быть 10-12 цифр)!"); return; }
 
             var selectedJob = JobTitleCB.SelectedItem as JobTitle;
             var selectedGender = (GenderCB.SelectedItem as ComboBoxItem).Content.ToString();
+
+            var contextCheck = TheatreEntities.GetContext();
+            int currentId = _currentWorker != null ? _currentWorker.ID : 0;
+
+            bool isDuplicate = contextCheck.TheaterWorkers.Any(w => w.LastName == SurnameTB.Text
+                && w.FirstName == NameTB.Text
+                && w.Phone == PhoneTB.Text
+                && w.ID != currentId);
+
+            if (isDuplicate)
+            {
+                MessageBox.Show("Сотрудник с такими ФИО и телефоном уже существует!");
+                return;
+            }
 
             try
             {

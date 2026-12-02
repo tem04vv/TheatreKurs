@@ -1,16 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
+using System.Data.Entity;
 
 namespace Theatre
 {
@@ -18,14 +11,14 @@ namespace Theatre
     {
         private TourShedule _currentTour;
 
-        public AddEditTourWindow() // Добавление
+        public AddEditTourWindow()
         {
             InitializeComponent();
             LoadPlays();
             Title = "Добавление гастролей";
         }
 
-        public AddEditTourWindow(TourShedule tour) // Редактирование
+        public AddEditTourWindow(TourShedule tour)
         {
             InitializeComponent();
             LoadPlays();
@@ -36,58 +29,63 @@ namespace Theatre
             VenueTB.Text = tour.TourVenue;
             StartDateDP.SelectedDate = tour.StartDate;
             EndDateDP.SelectedDate = tour.EndDate;
-            PlaysCB.SelectedValue = tour.PlayID;
-            PlaysCB.SelectedValuePath = "ID";
+
+            var context = TheatreEntities.GetContext();
+            var existingIds = context.TourPlays.Where(tp => tp.TourID == tour.ID).Select(tp => tp.PlayID).ToList();
+
+            foreach (var item in PlaysLB.Items)
+            {
+                var play = item as Plays;
+                if (play != null && existingIds.Contains(play.ID))
+                {
+                    PlaysLB.SelectedItems.Add(play);
+                }
+            }
         }
 
         private void LoadPlays()
         {
             var context = TheatreEntities.GetContext();
-            PlaysCB.ItemsSource = context.Plays.ToList();
+            PlaysLB.ItemsSource = context.Plays.ToList();
         }
 
         private void SaveBtn_Click(object sender, RoutedEventArgs e)
         {
-            if (string.IsNullOrWhiteSpace(NameTB.Text))
-            {
-                MessageBox.Show("Заполните название!");
-                return;
-            }
-            if (string.IsNullOrWhiteSpace(VenueTB.Text))
-            {
-                MessageBox.Show("Заполните место проведения!");
-                return;
-            }
+            if (string.IsNullOrWhiteSpace(NameTB.Text)) { MessageBox.Show("Заполните название!"); return; }
+            if (string.IsNullOrWhiteSpace(VenueTB.Text)) { MessageBox.Show("Заполните место проведения!"); return; }
+            if (PlaysLB.SelectedItems.Count == 0) { MessageBox.Show("Выберите хотя бы один спектакль!"); return; }
+            if (StartDateDP.SelectedDate == null) { MessageBox.Show("Выберите дату начала!"); return; }
+            if (EndDateDP.SelectedDate == null) { MessageBox.Show("Выберите дату окончания!"); return; }
 
-            if (PlaysCB.SelectedItem == null)
-            {
-                MessageBox.Show("Выберите спектакль!");
-                return;
-            }
-
-            if (StartDateDP.SelectedDate == null)
-            {
-                MessageBox.Show("Выберите дату начала!");
-                return;
-            }
-            if (EndDateDP.SelectedDate == null)
-            {
-                MessageBox.Show("Выберите дату окончания!");
-                return;
-            }
-
-            if (StartDateDP.SelectedDate > EndDateDP.SelectedDate)
-            {
-                MessageBox.Show("Дата начала не может быть позже даты окончания!");
-                return;
-            }
-            if (StartDateDP.SelectedDate.Value.Date < DateTime.Today || EndDateDP.SelectedDate.Value.Date < DateTime.Today)
+            if (StartDateDP.SelectedDate.Value.Date < DateTime.Today)
             {
                 MessageBox.Show("Нельзя планировать гастроли на прошедшие даты!");
                 return;
             }
+            if (StartDateDP.SelectedDate >= EndDateDP.SelectedDate)
+            {
+                MessageBox.Show("Дата окончания должна быть строго позже даты начала (минимум на 1 день)!");
+                return;
+            }
 
-            var selectedPlay = PlaysCB.SelectedItem as Plays;
+
+            var contextCheck = TheatreEntities.GetContext();
+            int currentId = _currentTour != null ? _currentTour.ID : 0;
+
+            foreach (Plays selectedPlay in PlaysLB.SelectedItems)
+            {
+                var conflict = contextCheck.TourPlays
+                    .Include(tp => tp.TourShedule)
+                    .Where(tp => tp.PlayID == selectedPlay.ID && tp.TourID != currentId)
+                    .Select(tp => tp.TourShedule)
+                    .FirstOrDefault(t => t.StartDate <= EndDateDP.SelectedDate && t.EndDate >= StartDateDP.SelectedDate);
+
+                if (conflict != null)
+                {
+                    MessageBox.Show($"Спектакль '{selectedPlay.PlayName}' уже на гастролях в этот период: {conflict.TourVenue} ({conflict.StartDate:dd.MM.yyyy} - {conflict.EndDate:dd.MM.yyyy})");
+                    return;
+                }
+            }
 
             try
             {
@@ -99,11 +97,17 @@ namespace Theatre
                     {
                         NameOfTheTour = NameTB.Text,
                         TourVenue = VenueTB.Text,
-                        PlayID = selectedPlay.ID,
                         StartDate = StartDateDP.SelectedDate.Value,
                         EndDate = EndDateDP.SelectedDate.Value
                     };
                     context.TourShedule.Add(newTour);
+                    context.SaveChanges();
+
+                    foreach (Plays selectedPlay in PlaysLB.SelectedItems)
+                    {
+                        var link = new TourPlays { TourID = newTour.ID, PlayID = selectedPlay.ID };
+                        context.TourPlays.Add(link);
+                    }
                 }
                 else // Редактирование
                 {
@@ -112,19 +116,24 @@ namespace Theatre
                     {
                         tourToUpdate.NameOfTheTour = NameTB.Text;
                         tourToUpdate.TourVenue = VenueTB.Text;
-                        tourToUpdate.PlayID = selectedPlay.ID;
                         tourToUpdate.StartDate = StartDateDP.SelectedDate.Value;
                         tourToUpdate.EndDate = EndDateDP.SelectedDate.Value;
+
+                        var oldLinks = context.TourPlays.Where(tp => tp.TourID == tourToUpdate.ID).ToList();
+                        context.TourPlays.RemoveRange(oldLinks);
+
+                        foreach (Plays selectedPlay in PlaysLB.SelectedItems)
+                        {
+                            var link = new TourPlays { TourID = tourToUpdate.ID, PlayID = selectedPlay.ID };
+                            context.TourPlays.Add(link);
+                        }
                     }
                 }
                 context.SaveChanges();
                 DialogResult = true;
                 Close();
             }
-            catch (Exception ex) 
-            { 
-                MessageBox.Show("Ошибка: " + ex.Message); 
-            }
+            catch (Exception ex) { MessageBox.Show("Ошибка: " + ex.Message); }
         }
     }
 }

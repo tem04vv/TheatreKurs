@@ -69,7 +69,6 @@ namespace Theatre
             {
                 var context = TheatreEntities.GetContext();
 
-                // Проверка дубля: тот же актёр на ту же роль в этом спектакле
                 bool duplicate = context.TroupeOfThePlay.Any(t =>
                     t.PlayID == _playId &&
                     t.ActorID == selectedActor.ID &&
